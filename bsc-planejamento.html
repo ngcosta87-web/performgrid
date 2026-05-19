@@ -1,0 +1,3237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>PerformGrid — BSC Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/apexcharts@3.45.2/dist/apexcharts.min.js"></script>
+<style>
+:root{
+  --bg:#F0F2F5;--bg2:#FFFFFF;--bg3:#F7F8FA;--bg4:#E8EAF0;
+  --border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.14);
+  --text:#0F1923;--text2:#4A5568;--text3:#9AA5B4;
+  --accent:#1E3A8A;--accent2:#1a2a5e;--orange:#E8611A;
+  --fin:#3D2B6B;--fin-bg:rgba(61,43,107,0.1);
+  --cli:#6B3FA0;--cli-bg:rgba(107,63,160,0.1);
+  --pro:#C4622D;--pro-bg:rgba(196,98,45,0.1);
+  --apr:#93C5FD;--apr-bg:rgba(147,197,253,0.1);
+  --ok:#10B981;--ok-bg:rgba(16,185,129,0.12);
+  --alert:#F59E0B;--alert-bg:rgba(245,158,11,0.12);
+  --danger:#EF4444;--danger-bg:rgba(239,68,68,0.12);
+  --sidebar:#141F35;--sidebar2:#1C2B47;--sidebar-text:#CBD5E1;--sidebar-text2:#64748B;
+  --radius:8px;--radius-lg:12px;
+}
+body.dark{
+  --bg:#100B1E;--bg2:#1A1230;--bg3:#221843;--bg4:#2E2052;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --text:#F0EBF8;--text2:#C4B5D9;--text3:#7B6A9B;
+  --accent:#9B7FD4;--accent2:#7B5FC8;--orange:#D4742D;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;transition:background .3s,color .3s}
+
+/* ── LOGIN ── */
+.login-page{display:flex;min-height:100vh}
+.login-left{
+  flex:1;position:relative;overflow:hidden;
+  background:linear-gradient(160deg,#1A0E35 0%,#3D2B6B 60%,#2E1F52 100%);
+  display:flex;flex-direction:column;justify-content:space-between;padding:36px 44px;
+}
+.login-left-bg{
+  position:absolute;inset:0;
+  background-image:url('https://images.unsplash.com/photo-1552664730-d307ca884978?w=1200&q=60');
+  background-size:cover;background-position:center;
+  opacity:0.18;
+}
+.login-brand{position:relative;z-index:1}
+.login-brand-name{font-size:24px;font-weight:700;color:#fff;letter-spacing:-.02em}
+.login-brand-name span{color:#E8611A;font-weight:300}
+.login-brand-sub{font-size:12px;color:#94A3B8;margin-top:4px;letter-spacing:.08em;text-transform:uppercase}
+.login-hero{position:relative;z-index:1;margin-top:auto;margin-bottom:32px}
+.login-hero h1{font-size:34px;font-weight:700;color:#fff;line-height:1.25;margin-bottom:16px}
+.login-hero h1 span{color:#C4622D}
+.login-hero p{font-size:14px;color:#94A3B8;line-height:1.7;max-width:380px;margin-bottom:32px}
+.login-features{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:400px}
+.login-feat{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.07);border-radius:8px;padding:10px 14px}
+.login-feat-icon{width:28px;height:28px;border-radius:6px;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.login-feat-txt{font-size:12px;color:#CBD5E1;font-weight:500}
+.login-copyright{position:relative;z-index:1;font-size:11px;color:#475569}
+.login-right{
+  width:420px;flex-shrink:0;background:#F8F9FB;
+  display:flex;align-items:center;justify-content:center;padding:48px 40px;
+}
+body.dark .login-right{background:#111827}
+.login-form-wrap{width:100%;max-width:320px;margin:0 auto}
+.login-title{font-size:22px;font-weight:700;color:var(--text);text-align:center;margin-bottom:6px}
+.login-subtitle{font-size:13px;color:var(--text3);text-align:center;margin-bottom:32px}
+.login-err{background:var(--danger-bg);color:var(--danger);border-radius:8px;padding:10px 14px;font-size:13px;display:none;margin-bottom:16px;text-align:center}
+.form-group{display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
+.form-group.full{grid-column:1/-1}
+label{font-size:12px;color:var(--text2);font-weight:500}
+input,select,textarea{
+  background:var(--bg2);border:1.5px solid var(--border2);
+  border-radius:var(--radius);padding:11px 14px;
+  color:var(--text);font-family:'Inter',sans-serif;font-size:13px;
+  outline:none;transition:border-color .15s,box-shadow .15s;width:100%;
+}
+body.dark input,body.dark select,body.dark textarea{background:var(--bg3);border-color:var(--border2)}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(44,62,122,0.1)}
+input::placeholder,textarea::placeholder{color:var(--text3)}
+select option{background:var(--bg2);color:var(--text)}
+textarea{resize:vertical;min-height:80px}
+.btn-login{
+  width:100%;padding:13px;border-radius:var(--radius);
+  background:linear-gradient(135deg,#3D2B6B,#6B3FA0);color:#fff;font-family:'Inter',sans-serif;
+  font-size:14px;font-weight:600;border:none;cursor:pointer;
+  transition:all .15s,transform .1s;margin-top:4px;
+  letter-spacing:.02em;
+}
+.btn-login:hover{background:#1a2a5e}
+.btn-login:active{transform:scale(.99)}
+.login-footer-txt{text-align:center;margin-top:24px;font-size:12px;color:var(--text3)}
+
+/* ── APP LAYOUT ── */
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:260px;flex-shrink:0;background:var(--sidebar);
+  display:flex;flex-direction:column;position:fixed;height:100vh;overflow-y:auto;z-index:100;
+  transition:width .25s cubic-bezier(.4,0,.2,1),transform .25s;
+  overflow-x:hidden;
+}
+.sidebar.collapsed{width:56px}
+.sidebar.hover-mode{width:56px}
+.sidebar.hover-mode:hover{width:260px}
+.main{margin-left:260px;flex:1;min-height:100vh;background:var(--bg);transition:margin-left .25s}
+.main.sb-collapsed{margin-left:56px}
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:0 20px;height:58px;display:flex;align-items:center;justify-content:space-between;
+}
+body.dark .topbar{background:var(--bg2)}
+.content{padding:28px 28px}
+.sb-toggle-btn{
+  background:none;border:none;cursor:pointer;
+  width:32px;height:32px;border-radius:7px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--text2);font-size:18px;transition:background .15s;flex-shrink:0;
+}
+.sb-toggle-btn:hover{background:var(--bg3)}
+.sb-pin-btn{
+  width:28px;height:28px;border-radius:6px;border:none;
+  background:transparent;color:#64748B;font-size:15px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .15s;flex-shrink:0;
+}
+.sb-pin-btn:hover{background:rgba(255,255,255,0.1);color:#CBD5E1}
+.sb-pin-btn.pinned{color:#FF8C5A;}
+
+/* ── SIDEBAR ── */
+.sb-brand{padding:16px 12px 14px;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:10px;min-width:260px}
+.sb-brand-name{font-size:19px;font-weight:700;color:#fff;letter-spacing:-.02em;white-space:nowrap}
+.sb-brand-name span{color:#E8611A;font-weight:300}
+.sb-brand-sub{font-size:10px;color:#475569;margin-top:3px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.sb-brand-icon{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#C4622D,#9B4A1F);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.sb-section{padding:12px 8px 4px;min-width:260px}
+.sb-group-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:7px 10px;border-radius:8px;cursor:pointer;
+  transition:background .15s;margin-bottom:2px;
+  user-select:none;
+}
+.sb-group-header:hover{background:rgba(255,255,255,0.06)}
+.sb-group-title{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#475569;font-weight:600}
+.sb-group-chevron{font-size:10px;color:#475569;transition:transform .2s}
+.sb-group-chevron.open{transform:rotate(90deg)}
+.sb-group-items{overflow:hidden;transition:max-height .25s ease,opacity .2s;max-height:0;opacity:0}
+.sb-group-items.open{max-height:400px;opacity:1}
+.sb-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#475569;padding:0 8px;margin-bottom:6px;white-space:nowrap;overflow:hidden}
+.sb-item{
+  display:flex;align-items:center;gap:11px;
+  padding:9px 8px;border-radius:8px;
+  color:var(--sidebar-text);font-size:13px;font-weight:500;
+  cursor:pointer;transition:all .15s;margin-bottom:2px;white-space:nowrap;
+}
+.sb-item:hover{background:rgba(255,255,255,0.07);color:#fff}
+.sb-item.active{background:rgba(196,98,45,0.2);color:#E8874A}
+.sb-item .sb-icon{width:22px;min-width:22px;text-align:center;font-size:16px;flex-shrink:0}
+.sb-item-txt{overflow:hidden;text-overflow:ellipsis}
+.sb-badge{margin-left:auto;background:rgba(255,255,255,0.08);color:#64748B;font-size:10px;padding:2px 7px;border-radius:10px;flex-shrink:0}
+.sb-item.active .sb-badge{background:rgba(196,98,45,0.25);color:#E8874A}
+.sb-footer{margin-top:auto;padding:12px 8px;border-top:1px solid rgba(255,255,255,0.06);min-width:260px}
+.sb-user{display:flex;align-items:center;gap:10px;padding:8px 8px;border-radius:8px;cursor:pointer;transition:background .15s;margin-bottom:8px;white-space:nowrap}
+.sb-user:hover{background:rgba(255,255,255,0.06)}
+.sb-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#C4622D,#9B4A1F);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;color:#fff;min-width:34px}
+.sb-uname{font-size:13px;font-weight:500;color:#CBD5E1;overflow:hidden;text-overflow:ellipsis}
+.sb-urole{font-size:11px;color:#475569}
+/* collapsed — hide all text, show only icons */
+.sidebar.collapsed .sb-brand-texts,
+.sidebar.collapsed .sb-item-txt,.sidebar.collapsed .sb-badge,
+.sidebar.collapsed .sb-label,.sidebar.collapsed .sb-uname,.sidebar.collapsed .sb-urole,
+.sidebar.collapsed .sb-footer-texts,
+.sidebar.collapsed #btn-logout,
+.sidebar.collapsed .sb-section>.sb-label{
+  opacity:0;pointer-events:none;overflow:hidden;white-space:nowrap;
+  max-width:0;max-height:0;margin:0;padding:0;
+}
+/* on hover when collapsed: expand back */
+.sidebar.collapsed:hover{width:260px}
+.sidebar.collapsed:hover .sb-brand-texts,
+.sidebar.collapsed:hover .sb-item-txt,.sidebar.collapsed:hover .sb-badge,
+.sidebar.collapsed:hover .sb-label,.sidebar.collapsed:hover .sb-uname,.sidebar.collapsed:hover .sb-urole,
+.sidebar.collapsed:hover .sb-footer-texts,
+.sidebar.collapsed:hover #btn-logout,
+.sidebar.collapsed:hover .sb-section>.sb-label{
+  opacity:1;pointer-events:auto;max-width:none;max-height:none;
+  overflow:visible;white-space:nowrap;
+}
+
+/* ── BUTTONS ── */
+.btn{padding:8px 16px;border-radius:var(--radius);font-size:13px;font-family:'Inter',sans-serif;cursor:pointer;transition:all .15s;font-weight:500;border:none}
+.btn-primary{background:linear-gradient(135deg,#3D2B6B,#6B3FA0);color:#fff}
+.btn-primary:hover{background:#1a2a5e}
+.btn-ghost{background:transparent;border:1.5px solid var(--border2);color:var(--text2)}
+.theme-toggle-option.active{border-color:var(--accent)!important;color:var(--accent)!important;background:rgba(30,58,138,0.06)!important}
+.btn-ghost:hover{background:var(--bg3);color:var(--text)}
+.btn-danger{background:var(--danger-bg);color:var(--danger);border:1px solid rgba(239,68,68,0.2)}
+.btn-success{background:rgba(16,185,129,0.12);color:#059669;border:1px solid rgba(16,185,129,0.25)}
+.btn-success:hover{background:rgba(16,185,129,0.22)}
+.btn-danger:hover{background:rgba(239,68,68,0.2)}
+.btn-sm{padding:6px 13px;font-size:12px}
+.btn-orange{background:var(--orange);color:#fff}
+.btn-orange:hover{background:#d05510}
+
+/* ── PAGE HEADER ── */
+.page-hd{margin-bottom:24px}
+.page-hd-title{font-size:22px;font-weight:700;color:var(--text);letter-spacing:-.02em}
+.page-hd-sub{font-size:13px;color:var(--text3);margin-top:4px}
+.topbar-title{font-size:15px;font-weight:600;color:var(--text)}
+.topbar-right{display:flex;align-items:center;gap:10px}
+
+/* ── CARDS ── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px 22px}
+.card-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px}
+.card-sub{font-size:12px;color:var(--text3)}
+
+/* ── STAT CARDS ── */
+.kpi-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:18px 20px;position:relative;overflow:hidden;transition:box-shadow .2s,transform .15s;
+}
+.kpi-card:hover{box-shadow:0 4px 20px rgba(0,0,0,0.08);transform:translateY(-1px)}
+.kpi-card .kc-accent{position:absolute;top:0;left:0;width:3px;bottom:0;border-radius:12px 0 0 12px}
+.kpi-card .kc-label{font-size:11px;color:var(--text3);font-weight:500;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
+.kpi-card .kc-val{font-size:28px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.kpi-card .kc-sub{font-size:12px;color:var(--text2);margin-top:6px}
+.kpi-card .kc-bar{height:3px;background:var(--bg4);border-radius:2px;margin-top:14px}
+.kpi-card .kc-fill{height:3px;border-radius:2px;transition:width .8s ease}
+
+/* ── GRIDS ── */
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.gf{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+/* ── BADGE ── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500}
+.b-ok{background:var(--ok-bg);color:var(--ok)}
+.b-alert{background:var(--alert-bg);color:var(--alert)}
+.b-danger{background:var(--danger-bg);color:var(--danger)}
+.b-fin{background:var(--fin-bg);color:var(--fin)}
+.b-cli{background:rgba(37,99,235,0.1);color:#2563EB}
+.b-pro{background:rgba(59,130,246,0.1);color:#3B82F6}
+.b-apr{background:rgba(147,197,253,0.15);color:#1E40AF}
+.b-accent{background:rgba(30,58,138,0.1);color:#1E3A8A}
+body.dark .b-accent{background:rgba(107,127,212,0.15);color:var(--accent)}
+
+/* ── TABLE ── */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);font-weight:500;padding:10px 14px;text-align:left;border-bottom:1.5px solid var(--border)}
+td{padding:12px 14px;border-bottom:1px solid var(--border);color:var(--text2);font-size:13px;vertical-align:middle}
+td:first-child{color:var(--text);font-weight:500}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg3)}
+.prog-cell{display:flex;align-items:center;gap:10px}
+.prog-bar{flex:1;height:5px;background:var(--bg4);border-radius:3px;min-width:60px}
+.prog-fill{height:5px;border-radius:3px}
+
+/* ── MODAL ── */
+.modal-bd{position:fixed;inset:0;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);z-index:200;display:none;align-items:center;justify-content:center}
+.modal-bd.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;width:580px;max-width:96vw;animation:mIn .2s ease}
+.modal-body{overflow-y:auto;max-height:60vh}
+@keyframes mIn{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
+.modal-hd{padding:20px 24px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:15px;font-weight:600;color:var(--text)}
+.modal-body{padding:20px 24px}
+.modal-ft{padding:14px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+.close-btn{background:none;border:none;color:var(--text3);font-size:20px;cursor:pointer;line-height:1;padding:2px 6px}
+.close-btn:hover{color:var(--text)}
+
+/* ── ACCORDION ── */
+.acc-item{border:1.5px solid var(--border);border-radius:var(--radius-lg);margin-bottom:8px;overflow:hidden;transition:border-color .15s}
+.acc-item:hover{border-color:var(--border2)}
+.acc-item.open{border-color:var(--accent);border-opacity:.3}
+.acc-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;transition:background .15s}
+.acc-head:hover{background:var(--bg3)}
+.acc-body{display:none;padding:0 18px 18px;border-top:1px solid var(--border)}
+.acc-item.open .acc-body{display:block}
+.acc-chevron{font-size:10px;color:var(--text3);transition:transform .2s;margin-left:auto;flex-shrink:0}
+.acc-item.open .acc-chevron{transform:rotate(90deg)}
+
+/* ── FILTER PILLS ── */
+.filter-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}
+.fpill{padding:5px 14px;border-radius:20px;font-size:12px;font-weight:500;border:1.5px solid var(--border2);color:var(--text2);cursor:pointer;transition:all .15s;background:transparent}
+.fpill:hover{border-color:var(--accent);color:var(--accent)}
+.fpill.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ── CHART SVG ── */
+.chart-wrap{overflow-x:auto;padding-bottom:4px}
+.chart-legend{display:flex;gap:16px;margin-bottom:10px;flex-wrap:wrap}
+.cleg{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text3)}
+.cleg-dot{width:10px;height:10px;border-radius:2px}
+
+/* ── DONUT ── */
+.donut-wrap{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.donut-labels{display:flex;flex-direction:column;gap:10px}
+.donut-lbl{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2)}
+.donut-lbl-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+
+/* ── MAPA ── */
+.mapa-svg-wrap{overflow-x:auto;background:var(--bg3);border-radius:var(--radius-lg);padding:20px}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;right:24px;z-index:999;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:12px 18px;font-size:13px;color:var(--text);box-shadow:0 8px 32px rgba(0,0,0,0.15);display:flex;align-items:center;gap:10px;transform:translateY(80px);opacity:0;transition:all .3s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+.toast-dot{width:8px;height:8px;border-radius:50%}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.sec-title{font-size:16px;font-weight:600;color:var(--text)}
+.sec-sub{font-size:13px;color:var(--text3);margin-top:3px}
+
+/* ── USER CARD ── */
+.user-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 20px;display:flex;align-items:center;gap:14px;margin-bottom:10px;transition:border-color .15s}
+.user-card:hover{border-color:var(--border2)}
+
+/* ── THEME TOGGLE ── */
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px}
+
+@media(max-width:900px){.g4{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:680px){.sidebar{width:220px}.main{margin-left:220px}.g4,.g3,.g2{grid-template-columns:1fr}.gf{grid-template-columns:1fr}.login-left{display:none}.login-right{width:100%;padding:40px 28px}}
+
+.mapa-persp-card{transition:box-shadow .2s,transform .15s;cursor:pointer}
+.mapa-persp-card:hover{box-shadow:0 8px 28px rgba(30,58,138,0.2);transform:translateY(-2px)}
+.mapa-obj-card{transition:box-shadow .2s,transform .15s}
+.mapa-obj-card:hover{box-shadow:0 6px 20px rgba(0,0,0,0.1);transform:translateY(-2px)}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-page" class="login-page">
+  <div class="login-left">
+    <div class="login-left-bg"></div>
+    <div class="login-brand">
+      <div class="sb-brand-icon">📊</div>
+      <div class="login-brand-sub" style="margin-top:8px">Balanced Scorecard Manager</div>
+    </div>
+    <div class="login-hero">
+      <h1>Gestão estratégica que<br>gera <span>resultados reais</span></h1>
+      <p>Acompanhe seus indicadores, defina metas e execute planos de ação com clareza e eficiência.</p>
+      <div class="login-features">
+        <div class="login-feat"><div class="login-feat-icon">📊</div><div class="login-feat-txt">KPIs em tempo real</div></div>
+        <div class="login-feat"><div class="login-feat-icon">📈</div><div class="login-feat-txt">Análise de tendências</div></div>
+        <div class="login-feat"><div class="login-feat-icon">🎯</div><div class="login-feat-txt">Metas mensais</div></div>
+        <div class="login-feat"><div class="login-feat-icon">🔐</div><div class="login-feat-txt">Controle de acesso</div></div>
+      </div>
+    </div>
+    <div class="login-copyright">© 2025 PerformGrid. Todos os direitos reservados.</div>
+  </div>
+  <div class="login-right">
+    <div class="login-form-wrap">
+      <div class="login-title">Bem-vindo de volta</div>
+      <div class="login-subtitle">Entre com suas credenciais para continuar</div>
+      <div id="login-err" class="login-err">Usuário ou senha inválidos.</div>
+      <div class="form-group"><label>Usuário</label><input type="text" id="li-user" placeholder="admin" value="admin"></div>
+      <div class="form-group">
+        <label>Senha</label>
+        <div style="position:relative">
+          <input type="password" id="li-pass" placeholder="••••••••" value="admin123" style="width:100%;padding-right:42px">
+          <button id="toggle-pass" type="button" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text3);padding:0;display:flex;align-items:center" title="Mostrar senha">
+            <svg id="eye-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <button class="btn-login" id="btn-login">Entrar</button>
+      <div class="login-footer-txt">Plataforma de gestão estratégica com Balanced Scorecard</div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:20px">
+        <span style="font-size:12px;color:var(--text3)">Tema:</span>
+        <button class="theme-toggle-option" id="theme-btn-light" data-theme="light" style="padding:5px 14px;border-radius:20px;border:1.5px solid var(--border2);background:transparent;font-size:12px;cursor:pointer;font-family:Inter,sans-serif;color:var(--text2);transition:all .15s">☀️ Claro</button>
+        <button class="theme-toggle-option" id="theme-btn-dark" data-theme="dark" style="padding:5px 14px;border-radius:20px;border:1.5px solid var(--border2);background:transparent;font-size:12px;cursor:pointer;font-family:Inter,sans-serif;color:var(--text2);transition:all .15s">🌙 Escuro</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="app" style="display:none">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-brand">
+      <div class="sb-brand-icon">📊</div>
+      <div class="sb-brand-texts" style="min-width:0">
+        <div class="sb-brand-name">Perform<span>Grid</span></div>
+        <div class="sb-brand-sub" id="sb-brand-sub-txt">BSC Manager</div>
+      </div>
+      <button class="sb-pin-btn pinned" id="sb-pin-btn" title="Fixar/recolher menu">📌</button>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-item active" id="nav-dashboard"><span class="sb-icon">◈</span><span class="sb-item-txt">Dashboard</span></div>
+      <div class="sb-item" id="nav-mapa"><span class="sb-icon">◉</span><span class="sb-item-txt">Mapa Estratégico</span></div>
+      <div class="sb-item" id="nav-acoes"><span class="sb-icon">⚡</span><span class="sb-item-txt">Ações</span></div>
+      <div class="sb-item" id="nav-painel"><span class="sb-icon">📋</span><span class="sb-item-txt">Painel Estratégico</span></div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-group-header" id="grp-config-hd">
+        <span class="sb-group-title">Configurações</span>
+        <span class="sb-group-chevron" id="grp-config-chev">▶</span>
+      </div>
+      <div class="sb-group-items" id="grp-config-items">
+        <div class="sb-item" id="nav-perspectivas-config"><span class="sb-icon">🗂️</span><span class="sb-item-txt">Perspectivas</span></div>
+        <div class="sb-item" id="nav-iniciativas"><span class="sb-icon">🚀</span><span class="sb-item-txt">Iniciativas</span></div>
+        <div class="sb-item" id="nav-objetivos-config"><span class="sb-icon">🎯</span><span class="sb-item-txt">Objetivos</span></div>
+        <div class="sb-item" id="nav-kpis-config"><span class="sb-icon">📊</span><span class="sb-item-txt">Indicadores</span></div>
+        <div class="sb-item" id="nav-metas-config"><span class="sb-icon">🎯</span><span class="sb-item-txt">Metas</span></div>
+        <div class="sb-item" id="nav-usuarios"><span class="sb-icon">👥</span><span class="sb-item-txt">Usuários</span></div>
+      </div>
+    </div>
+    <div class="sb-footer">
+      <div class="sb-user" id="nav-perfil">
+        <div class="sb-avatar" id="sb-avatar">AD</div>
+        <div class="sb-footer-texts"><div class="sb-uname" id="sb-name">Admin</div><div class="sb-urole" id="sb-role">Administrador</div></div>
+      </div>
+
+      <button class="btn btn-ghost btn-sm" id="btn-logout" style="width:100%;margin-top:6px;font-size:12px">Sair</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="sb-toggle-btn" id="sb-toggle-top" title="Alternar menu">☰</button>
+        <div class="topbar-title" id="page-title">Dashboard</div>
+      </div>
+      <div class="topbar-right" id="topbar-actions"></div>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bd" id="modal-bd">
+  <div class="modal">
+    <div class="modal-hd"><div class="modal-title" id="modal-title"></div><button class="close-btn" id="modal-close">×</button></div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-ft" id="modal-ft"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><div class="toast-dot" id="toast-dot"></div><span id="toast-msg">Salvo</span></div>
+
+<script>
+// ── SUPABASE CONFIG ──
+var SB_URL = 'https://jdlogpqocoksmtspdmjn.supabase.co';
+var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpkbG9ncHFvY29rc210c3BkbWpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc0NjE0OTksImV4cCI6MjA5MzAzNzQ5OX0.yMJD141Niv2BXfjHGWzRBhqvFkugOJWAt6wxNX6YdCU';
+
+async function sbFetch(path, opts){
+  opts = opts||{};
+  var headers = {
+    'apikey': SB_KEY,
+    'Authorization': 'Bearer '+SB_KEY,
+    'Content-Type': 'application/json',
+    'Prefer': opts.prefer||'return=representation'
+  };
+  if(opts.headers) Object.assign(headers, opts.headers);
+  try {
+    var res = await fetch(SB_URL+'/rest/v1/'+path, {
+      method: opts.method||'GET',
+      headers: headers,
+      mode: 'cors',
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+    if(!res.ok){
+      var err = await res.text();
+      throw new Error('DB '+res.status+': '+err.substring(0,100));
+    }
+    var txt = await res.text();
+    return txt ? JSON.parse(txt) : [];
+  } catch(e) {
+    if(e.message.indexOf('Failed to fetch')!==-1){
+      throw new Error('Sem conexão com o banco de dados. Verifique sua internet.');
+    }
+    throw e;
+  }
+}
+
+function sbGet(table, query){ return sbFetch(table+'?'+query); }
+function sbPost(table, data){ return sbFetch(table, {method:'POST', body:data}); }
+function sbPatch(table, query, data){ return sbFetch(table+'?'+query, {method:'PATCH', body:data}); }
+function sbDelete(table, query){ return sbFetch(table+'?'+query, {method:'DELETE', prefer:''}); }
+
+// ── SHOW LOADING ──
+function showLoading(msg){
+  var el=document.getElementById('loading-overlay');
+  if(el){ el.querySelector('.ld-msg').textContent=msg||'Carregando...'; el.style.display='flex'; }
+}
+function hideLoading(){
+  var el=document.getElementById('loading-overlay');
+  if(el) el.style.display='none';
+}
+
+(function(){
+// ══════════════════════════════════
+// MULTI-TENANT STORE
+// ══════════════════════════════════
+
+// Super admin credentials
+var SUPER = {login:'superadmin', senha:'PerformGrid@2025', nome:'Super Administrador', role:'SuperAdmin'};
+
+// Master empresas list (persisted in localStorage)
+function loadEmpresas(){ return []; } // replaced by async loadEmpresasFromDB
+function saveEmpresas(){ } // replaced by Supabase writes
+
+async function loadEmpresasFromDB(){
+  try{
+    var rows = await sbGet('empresas','select=*&order=created_at');
+    for(var i=0;i<rows.length;i++){
+      var emp = rows[i];
+      emp.ativo = emp.ativo !== false;
+      emp.dados = await loadEmpresaDados(emp.id);
+    }
+    return rows;
+  }catch(e){
+    console.error('loadEmpresas error:',e);
+    return [];
+  }
+}
+
+async function loadEmpresaDados(eid){
+  var q = 'empresa_id=eq.'+eid;
+  var [usuarios,perspectivas,objetivos,kpis,iniciativas,acoes,monthly] = await Promise.all([
+    sbGet('usuarios',q+'&select=*'),
+    sbGet('perspectivas',q+'&select=*&order=peso.desc'),
+    sbGet('objetivos',q+'&select=*'),
+    sbGet('kpis',q+'&select=*'),
+    sbGet('iniciativas',q+'&select=*'),
+    sbGet('acoes',q+'&select=*'),
+    sbGet('kpi_monthly',q+'&select=*&order=kpi_id,mes'),
+  ]);
+  // Build monthly map {kpi_id: [{mes,meta,real}]}
+  var monthlyMap = {};
+  monthly.forEach(function(m){
+    if(!monthlyMap[m.kpi_id]) monthlyMap[m.kpi_id]=[];
+    monthlyMap[m.kpi_id].push({mes:m.mes,meta:+m.meta,real:+m.real});
+  });
+  // Normalize field names from DB
+  kpis.forEach(function(k){
+    k.pct=+k.pct||0;
+    k.peso=+k.peso||0;
+    k.medida=k.medida||'maior_melhor';
+    k.responsavel=k.responsavel||'';
+  });
+  objetivos.forEach(function(o){
+    o.perspectiva=o.perspectiva_id||o.perspectiva||'fin';
+    o.peso=+o.peso||0;
+    o.status=o.status||o.situacao||'alerta';
+  });
+  iniciativas.forEach(function(i){
+    i.status=i.status||i.situacao||'planejada';
+  });
+  acoes.forEach(function(a){
+    a.status=a.status||a.situacao||'planejada';
+    a.kpi_id=a.kpi_id||a.indicador_id;
+  });
+  var maxObj=objetivos.reduce(function(a,o){return Math.max(a,o.id)},0);
+  var maxKpi=kpis.reduce(function(a,k){return Math.max(a,k.id)},0);
+  var maxIni=iniciativas.reduce(function(a,i){return Math.max(a,i.id)},0);
+  var maxAco=acoes.reduce(function(a,a2){return Math.max(a,a2.id)},0);
+  var maxUsr=usuarios.reduce(function(a,u){return Math.max(a,u.id)},0);
+  return {
+    usuarios, perspectivas, objetivos, kpis, iniciativas, acoes, monthly: monthlyMap,
+    nextId:{obj:maxObj+1,kpi:maxKpi+1,ini:maxIni+1,usr:maxUsr+1,per:10,acao:maxAco+1}
+  };
+}
+
+// Supabase CRUD helpers for empresa data
+async function dbSaveEmpresa(emp){
+  try{
+    await sbPost('empresas', {id:emp.id,nome:emp.nome,cnpj:emp.cnpj||'',plano:emp.plano||'Free',ativo:emp.ativo,criada:emp.criada});
+  }catch(e){
+    // try patch if exists
+    await sbPatch('empresas','id=eq.'+emp.id,{nome:emp.nome,cnpj:emp.cnpj,plano:emp.plano,ativo:emp.ativo});
+  }
+}
+async function dbSaveUsuario(eid, u){
+  var data={empresa_id:eid,nome:u.nome,login:u.login,senha:u.senha,role:u.role,ativo:u.ativo,avatar:u.avatar,avatar_color:u.avatarColor||null};
+  if(u.id && u.id>0 && !u._new){
+    await sbPatch('usuarios','id=eq.'+u.id,data);
+  } else {
+    var res=await sbPost('usuarios',data);
+    if(res&&res[0]) u.id=res[0].id;
+  }
+}
+async function dbDeleteUsuario(uid){ await sbDelete('usuarios','id=eq.'+uid); }
+async function dbSavePerspectiva(eid,p){
+  var data={id:p.id,empresa_id:eid,nome:p.nome,emoji:p.emoji,cor:p.cor,descricao:p.descricao,peso:p.peso||0};
+  try{ await sbPost('perspectivas',data); }
+  catch(e){ await sbPatch('perspectivas','id=eq.'+p.id+'&empresa_id=eq.'+eid,{nome:p.nome,emoji:p.emoji,cor:p.cor,descricao:p.descricao,peso:p.peso||0}); }
+}
+async function dbSaveObjetivo(eid,o){
+  var data={empresa_id:eid,perspectiva_id:o.perspectiva,nome:o.nome,descricao:o.descricao||'',prazo:o.prazo||'',status:o.status};
+  if(o.id && !o._new){ await sbPatch('objetivos','id=eq.'+o.id,data); }
+  else{ var res=await sbPost('objetivos',data); if(res&&res[0])o.id=res[0].id; }
+}
+async function dbDeleteObjetivo(oid){ await sbDelete('objetivos','id=eq.'+oid); }
+async function dbSaveKpi(eid,k){
+  var data={empresa_id:eid,objetivo_id:k.objetivo_id,nome:k.nome,meta:k.meta,atual:k.atual,unidade:k.unidade,pct:k.pct||0,responsavel:k.responsavel||'',medida:k.medida||'maior_melhor'};
+  if(k.id && !k._new){ await sbPatch('kpis','id=eq.'+k.id,data); }
+  else{ var res=await sbPost('kpis',data); if(res&&res[0])k.id=res[0].id; }
+}
+async function dbDeleteKpi(kid){ await sbDelete('kpis','id=eq.'+kid); }
+async function dbSaveIniciativa(eid,i){
+  var data={empresa_id:eid,objetivo_id:i.objetivo_id,nome:i.nome,prazo:i.prazo||'',status:i.status,responsavel:i.responsavel||''};
+  if(i.id && !i._new){ await sbPatch('iniciativas','id=eq.'+i.id,data); }
+  else{ var res=await sbPost('iniciativas',data); if(res&&res[0])i.id=res[0].id; }
+}
+async function dbDeleteIniciativa(iid){ await sbDelete('iniciativas','id=eq.'+iid); }
+async function dbSaveAcao(eid,a){
+  var data={empresa_id:eid,kpi_id:a.kpi_id,objetivo_id:a.objetivo_id,nome:a.nome,descricao:a.descricao||'',responsavel:a.responsavel||'',prazo:a.prazo||'',prioridade:a.prioridade||'media',status:a.status};
+  if(a.id && !a._new){ await sbPatch('acoes','id=eq.'+a.id,data); }
+  else{ var res=await sbPost('acoes',data); if(res&&res[0])a.id=res[0].id; }
+}
+async function dbDeleteAcao(aid){ await sbDelete('acoes','id=eq.'+aid); }
+function getDefaultDados(eid){
+  return {
+    usuarios:[{id:1,nome:'Administrador',login:'admin',senha:'admin123',role:'Administrador',ativo:true,avatar:'AD'}],
+    perspectivas:[
+      {id:'fin',nome:'Financeira',emoji:'💰',cor:'#3D2B6B',descricao:'Como parecemos para os acionistas?',peso:30},
+      {id:'cli',nome:'Clientes',emoji:'🤝',cor:'#6B3FA0',descricao:'Como os clientes nos veem?',peso:25},
+      {id:'pro',nome:'Processos Internos',emoji:'⚙️',cor:'#C4622D',descricao:'Em que devemos nos destacar?',peso:25},
+      {id:'apr',nome:'Aprendizado',emoji:'📚',cor:'#B87355',descricao:'Como podemos melhorar continuamente?',peso:20},
+    ],
+    objetivos:[],kpis:[],iniciativas:[],acoes:[],monthly:{},
+    nextId:{obj:1,kpi:1,ini:1,usr:2,per:5,acao:1}
+  };
+}
+
+var allEmpresas = loadEmpresas();
+var currentEmpresa = null;
+
+// store points to active empresa data
+var store={
+  currentUser:null,
+  perspectivas:[
+    {id:'fin',nome:'Financeira',emoji:'💰',cor:'#3D2B6B',descricao:'Como parecemos para os acionistas?',peso:30},
+    {id:'cli',nome:'Clientes',emoji:'🤝',cor:'#6B3FA0',descricao:'Como os clientes nos veem?',peso:25},
+    {id:'pro',nome:'Processos Internos',emoji:'⚙️',cor:'#C4622D',descricao:'Em que devemos nos destacar?',peso:25},
+    {id:'apr',nome:'Aprendizado',emoji:'📚',cor:'#B87355',descricao:'Como podemos melhorar continuamente?',peso:20},
+  ],
+  objetivos:[
+    {id:1,perspectiva:'fin',nome:'Crescer receita',descricao:'Ampliar base de clientes e ticket médio',prazo:'Dez 2025',status:'alerta'},
+    {id:2,perspectiva:'fin',nome:'Reduzir custos operacionais',descricao:'Automação e renegociação de contratos',prazo:'Jun 2025',status:'atraso'},
+    {id:3,perspectiva:'cli',nome:'Melhorar satisfação',descricao:'Reduzir tempo de resposta ao cliente',prazo:'Mar 2025',status:'ok'},
+    {id:4,perspectiva:'cli',nome:'Fidelização de clientes',descricao:'Programa de fidelidade e retenção',prazo:'Set 2025',status:'ok'},
+    {id:5,perspectiva:'pro',nome:'Qualidade operacional',descricao:'Implementar ISO 9001 e controles',prazo:'Dez 2025',status:'alerta'},
+    {id:6,perspectiva:'pro',nome:'Reduzir ciclo de entrega',descricao:'Eliminar gargalos no fluxo',prazo:'Jun 2025',status:'alerta'},
+    {id:7,perspectiva:'apr',nome:'Capacitar equipe',descricao:'Plano de desenvolvimento individual',prazo:'Dez 2025',status:'alerta'},
+    {id:8,perspectiva:'apr',nome:'Cultura de inovação',descricao:'Hackathons e laboratório de ideias',prazo:'Set 2025',status:'ok'},
+  ],
+  kpis:[
+    {id:1,objetivo_id:1,nome:'Receita mensal',meta:'850000',atual:'920000',unidade:'R$',pct:108,responsavel:'Natalia Gonçalves',medida:'maior_melhor',peso:60},
+    {id:2,objetivo_id:1,nome:'Ticket médio',meta:'2500',atual:'2200',unidade:'R$',pct:88,responsavel:'Natalia Gonçalves',medida:'maior_melhor',peso:40},
+    {id:3,objetivo_id:2,nome:'Margem líquida',meta:'18',atual:'15',unidade:'%',pct:83,responsavel:'Natalia Gonçalves',medida:'maior_melhor',peso:60},
+    {id:4,objetivo_id:2,nome:'Custo operacional',meta:'35',atual:'38',unidade:'%',pct:92,responsavel:'Natalia Gonçalves',medida:'menor_melhor',peso:40},
+    {id:5,objetivo_id:3,nome:'% Inadimplência',meta:'3',atual:'2.1',unidade:'%',pct:100,responsavel:'Natalia Gonçalves',medida:'menor_melhor',peso:70},
+    {id:6,objetivo_id:3,nome:'Prazo médio recebimento',meta:'25',atual:'28',unidade:'dias',pct:89,responsavel:'Natalia Gonçalves',medida:'menor_melhor',peso:30},
+    {id:7,objetivo_id:4,nome:'NPS',meta:'70',atual:'74',unidade:'pts',pct:100,responsavel:'Natalia Gonçalves',medida:'maior_melhor',peso:60},
+    {id:8,objetivo_id:4,nome:'Tempo de resposta',meta:'4',atual:'5.2',unidade:'horas',pct:77,responsavel:'Natalia Gonçalves',medida:'menor_melhor',peso:40},
+    {id:9,objetivo_id:5,nome:'Taxa de recompra',meta:'40',atual:'38',unidade:'%',pct:95,responsavel:'Natalia Gonçalves',medida:'maior_melhor',peso:50},
+    {id:10,objetivo_id:5,nome:'Churn rate',meta:'5',atual:'4.2',unidade:'%',pct:100,responsavel:'Natalia Gonçalves',medida:'menor_melhor',peso:50},
+    {id:11,objetivo_id:6,nome:'Novos clientes/mês',meta:'20',atual:'14',unidade:'clientes',pct:70,responsavel:'Natalia Gonçalves',medida:'maior_melhor',peso:100},
+    {id:12,objetivo_id:7,nome:'Taxa de retrabalho',meta:'3',atual:'4.5',unidade:'%',pct:67,responsavel:'Natalia Gonçalves',medida:'menor_melhor',peso:60},
+    {id:13,objetivo_id:7,nome:'Índice de qualidade',meta:'95',atual:'91',unidade:'%',pct:96,responsavel:'Natalia Gonçalves',medida:'maior_melhor',peso:40},
+    {id:14,objetivo_id:8,nome:'Lead time entrega',meta:'3',atual:'4.1',unidade:'dias',pct:73,responsavel:'Natalia Gonçalves',medida:'menor_melhor',peso:60},
+    {id:15,objetivo_id:8,nome:'Produtividade',meta:'85',atual:'80',unidade:'%',pct:94,responsavel:'Natalia Gonçalves',medida:'maior_melhor',peso:40},
+    {id:16,objetivo_id:9,nome:'Processos automatizados',meta:'10',atual:'7',unidade:'proc.',pct:70,responsavel:'Natalia Gonçalves',medida:'maior_melhor',peso:100},
+    {id:17,objetivo_id:10,nome:'Horas treinamento/func.',meta:'40',atual:'28',unidade:'h/ano',pct:70,responsavel:'Natalia Gonçalves',medida:'maior_melhor',peso:60},
+    {id:18,objetivo_id:10,nome:'% Treinados',meta:'100',atual:'75',unidade:'%',pct:75,responsavel:'Natalia Gonçalves',medida:'maior_melhor',peso:40},
+    {id:19,objetivo_id:11,nome:'eNPS',meta:'50',atual:'58',unidade:'pts',pct:100,responsavel:'Natalia Gonçalves',medida:'maior_melhor',peso:60},
+    {id:20,objetivo_id:11,nome:'Absenteísmo',meta:'2',atual:'1.8',unidade:'%',pct:100,responsavel:'Natalia Gonçalves',medida:'menor_melhor',peso:40},
+    {id:21,objetivo_id:12,nome:'Líderes certificados',meta:'5',atual:'3',unidade:'líderes',pct:60,responsavel:'Natalia Gonçalves',medida:'maior_melhor',peso:100},
+  ],
+  iniciativas:[
+    {id:1,objetivo_id:1,nome:'Expansão carteira B2B',prazo:'Jun 2025',status:'ok'},
+    {id:2,objetivo_id:2,nome:'Automação RPA',prazo:'Mar 2025',status:'alerta'},
+    {id:3,objetivo_id:3,nome:'Chatbot de atendimento',prazo:'Fev 2025',status:'ok'},
+    {id:4,objetivo_id:5,nome:'Certificação ISO 9001',prazo:'Dez 2025',status:'atraso'},
+  ],
+  monthly:{
+    1:[{mes:1,meta:800000,real:750000},{mes:2,meta:820000,real:800000},{mes:3,meta:840000,real:870000},{mes:4,meta:850000,real:890000},{mes:5,meta:850000,real:920000},{mes:6,meta:850000,real:900000},{mes:7,meta:850000,real:930000},{mes:8,meta:850000,real:910000},{mes:9,meta:850000,real:940000},{mes:10,meta:850000,real:920000},{mes:11,meta:850000,real:0},{mes:12,meta:850000,real:0}],
+    2:[{mes:1,meta:2500,real:2100},{mes:2,meta:2500,real:2150},{mes:3,meta:2500,real:2200},{mes:4,meta:2500,real:2250},{mes:5,meta:2500,real:2300},{mes:6,meta:2500,real:2200},{mes:7,meta:2500,real:2350},{mes:8,meta:2500,real:2200},{mes:9,meta:2500,real:2200},{mes:10,meta:2500,real:2200},{mes:11,meta:2500,real:0},{mes:12,meta:2500,real:0}],
+    3:[{mes:1,meta:18,real:13},{mes:2,meta:18,real:14},{mes:3,meta:18,real:15},{mes:4,meta:18,real:15},{mes:5,meta:18,real:16},{mes:6,meta:18,real:15},{mes:7,meta:18,real:16},{mes:8,meta:18,real:15},{mes:9,meta:18,real:15},{mes:10,meta:18,real:15},{mes:11,meta:18,real:0},{mes:12,meta:18,real:0}],
+    5:[{mes:1,meta:3,real:3.5},{mes:2,meta:3,real:3.2},{mes:3,meta:3,real:2.8},{mes:4,meta:3,real:2.5},{mes:5,meta:3,real:2.3},{mes:6,meta:3,real:2.1},{mes:7,meta:3,real:2.0},{mes:8,meta:3,real:2.1},{mes:9,meta:3,real:2.1},{mes:10,meta:3,real:2.1},{mes:11,meta:3,real:0},{mes:12,meta:3,real:0}],
+    7:[{mes:1,meta:70,real:62},{mes:2,meta:70,real:65},{mes:3,meta:70,real:68},{mes:4,meta:70,real:70},{mes:5,meta:70,real:72},{mes:6,meta:70,real:74},{mes:7,meta:70,real:73},{mes:8,meta:70,real:74},{mes:9,meta:70,real:74},{mes:10,meta:70,real:74},{mes:11,meta:70,real:0},{mes:12,meta:70,real:0}],
+    9:[{mes:1,meta:40,real:35},{mes:2,meta:40,real:36},{mes:3,meta:40,real:37},{mes:4,meta:40,real:38},{mes:5,meta:40,real:38},{mes:6,meta:40,real:38},{mes:7,meta:40,real:38},{mes:8,meta:40,real:38},{mes:9,meta:40,real:38},{mes:10,meta:40,real:38},{mes:11,meta:40,real:0},{mes:12,meta:40,real:0}],
+    11:[{mes:1,meta:20,real:12},{mes:2,meta:20,real:13},{mes:3,meta:20,real:14},{mes:4,meta:20,real:14},{mes:5,meta:20,real:14},{mes:6,meta:20,real:14},{mes:7,meta:20,real:14},{mes:8,meta:20,real:14},{mes:9,meta:20,real:14},{mes:10,meta:20,real:14},{mes:11,meta:20,real:0},{mes:12,meta:20,real:0}],
+    12:[{mes:1,meta:3,real:5},{mes:2,meta:3,real:4.8},{mes:3,meta:3,real:4.5},{mes:4,meta:3,real:4.2},{mes:5,meta:3,real:4.0},{mes:6,meta:3,real:4.1},{mes:7,meta:3,real:4.0},{mes:8,meta:3,real:4.1},{mes:9,meta:3,real:4.1},{mes:10,meta:3,real:4.1},{mes:11,meta:3,real:0},{mes:12,meta:3,real:0}],
+    14:[{mes:1,meta:3,real:5},{mes:2,meta:3,real:4.5},{mes:3,meta:3,real:4.2},{mes:4,meta:3,real:4.1},{mes:5,meta:3,real:4.0},{mes:6,meta:3,real:4.1},{mes:7,meta:3,real:4.1},{mes:8,meta:3,real:4.1},{mes:9,meta:3,real:4.1},{mes:10,meta:3,real:4.1},{mes:11,meta:3,real:0},{mes:12,meta:3,real:0}],
+    17:[{mes:1,meta:40,real:18},{mes:2,meta:40,real:20},{mes:3,meta:40,real:22},{mes:4,meta:40,real:24},{mes:5,meta:40,real:26},{mes:6,meta:40,real:28},{mes:7,meta:40,real:28},{mes:8,meta:40,real:28},{mes:9,meta:40,real:28},{mes:10,meta:40,real:28},{mes:11,meta:40,real:0},{mes:12,meta:40,real:0}],
+    19:[{mes:1,meta:50,real:52},{mes:2,meta:50,real:54},{mes:3,meta:50,real:55},{mes:4,meta:50,real:56},{mes:5,meta:50,real:57},{mes:6,meta:50,real:58},{mes:7,meta:50,real:58},{mes:8,meta:50,real:58},{mes:9,meta:50,real:58},{mes:10,meta:50,real:58},{mes:11,meta:50,real:0},{mes:12,meta:50,real:0}]
+  },
+  usuarios:[
+    {id:1,nome:'Administrador',login:'admin',senha:'admin123',role:'Administrador',ativo:true,avatar:'AD'},
+    {id:2,nome:'João Silva',login:'joao',senha:'joao123',role:'Gestor',ativo:true,avatar:'JS'},
+    {id:3,nome:'Maria Costa',login:'maria',senha:'maria123',role:'Analista',ativo:true,avatar:'MC'},
+  ],
+  acoes:[
+    {id:1,nome:'Renegociar contratos com fornecedores',kpi_id:2,objetivo_id:2,responsavel:'Maria Costa',prazo:'Mar 2025',prioridade:'alta',status:'em_andamento',descricao:'Revisar todos os contratos acima de R$50k e renegociar condições.'},
+    {id:2,nome:'Implantar chatbot de atendimento',kpi_id:3,objetivo_id:3,responsavel:'Pedro Lima',prazo:'Fev 2025',prioridade:'alta',status:'concluida',descricao:'Integrar chatbot ao WhatsApp e site para redução do tempo de resposta.'},
+    {id:3,nome:'Campanha de retenção Q2',kpi_id:4,objetivo_id:4,responsavel:'Ana Sousa',prazo:'Jun 2025',prioridade:'media',status:'planejada',descricao:'Programa de cashback e benefícios para clientes com mais de 12 meses.'},
+    {id:4,nome:'Treinamento certificação ISO',kpi_id:5,objetivo_id:5,responsavel:'Carlos Melo',prazo:'Dez 2025',prioridade:'alta',status:'em_andamento',descricao:'Capacitar equipe de qualidade nos requisitos ISO 9001:2015.'},
+    {id:5,nome:'Hackathon de inovação Q3',kpi_id:8,objetivo_id:8,responsavel:'Fernanda Otto',prazo:'Set 2025',prioridade:'media',status:'planejada',descricao:'Evento de 48h com equipes multidisciplinares para gerar projetos de inovação.'},
+  ],
+  nextId:{obj:13,kpi:22,ini:5,usr:4,per:5,acao:6}
+};
+
+// loadEmpresaStore — swap store data to selected empresa
+function loadEmpresaStore(empresa){
+  currentEmpresa = empresa;
+  var d = empresa.dados;
+  store.perspectivas = d.perspectivas;
+  store.objetivos    = d.objetivos;
+  store.kpis         = d.kpis;
+  store.iniciativas  = d.iniciativas;
+  store.acoes        = d.acoes;
+  store.monthly      = d.monthly||{};
+  store.usuarios     = d.usuarios;
+  store.nextId       = d.nextId;
+}
+
+// saveCurrentStore — persist current empresa data back
+function saveCurrentStore(){ /* data saved per-action to Supabase */ }
+
+// Auto-save on every toast (data change)
+var _origToast;
+// Will wrap after toast fn is defined
+
+var _storeRef = store;
+
+// ══════════════════════════════════
+// HELPERS
+// ══════════════════════════════════
+var MESES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+function pColor(p){return p>=75?'var(--ok)':p>=50?'var(--alert)':'var(--danger)'}
+function sBadge(s){
+  if(s==='ok') return '<span class="badge b-ok">● No prazo</span>';
+  if(s==='alerta') return '<span class="badge b-alert">● Atenção</span>';
+  return '<span class="badge b-danger">● Atrasado</span>';
+}
+function pBadge(pid){
+  var p=store.perspectivas.find(function(x){return x.id===pid});
+  return p?'<span class="badge b-'+pid+'">'+p.emoji+' '+p.nome+'</span>':'';
+}
+function getKpis(oid){return store.kpis.filter(function(k){return k.objetivo_id===oid})}
+function avgPct(kpis){return kpis.length?Math.round(kpis.reduce(function(a,k){return a+k.pct},0)/kpis.length):0}
+
+// Weighted performance: sum(perspPct * peso) / sum(peso)
+// Full cascade: indicador_result × peso_indicador × peso_objetivo × peso_perspectiva
+function calcScoreCascade(){
+  var totalScore=0;
+  var totalPesoPersp=store.perspectivas.reduce(function(a,p){return a+(p.peso||0)},0)||100;
+  store.perspectivas.forEach(function(p){
+    var perspPeso=(p.peso||0)/totalPesoPersp; // normalize
+    var objs=store.objetivos.filter(function(o){return o.perspectiva===p.id});
+    var totalPesoObj=objs.reduce(function(a,o){return a+(o.peso||0)},0)||100;
+    objs.forEach(function(o){
+      var objPeso=(o.peso||0)/totalPesoObj;
+      var kpis=getKpis(o.id);
+      var totalPesoKpi=kpis.reduce(function(a,k){return a+(k.peso||0)},0)||100;
+      kpis.forEach(function(k){
+        var kpiPeso=(k.peso||0)/totalPesoKpi;
+        var result=k.pct/100; // 0 to 1
+        totalScore += result * kpiPeso * objPeso * perspPeso * 100;
+      });
+    });
+  });
+  return Math.round(totalScore);
+}
+
+// Objective cascade score
+function calcObjScore(oid){
+  var kpis=getKpis(oid);
+  if(!kpis.length) return 0;
+  var totalPeso=kpis.reduce(function(a,k){return a+(k.peso||0)},0)||100;
+  var score=kpis.reduce(function(a,k){return a+(k.pct*(k.peso||0)/totalPeso)},0);
+  return Math.round(score);
+}
+
+// Perspective cascade score
+function calcPerspScore(pid){
+  var objs=store.objetivos.filter(function(o){return o.perspectiva===pid});
+  if(!objs.length) return 0;
+  var totalPeso=objs.reduce(function(a,o){return a+(o.peso||0)},0)||100;
+  var score=objs.reduce(function(a,o){return a+(calcObjScore(o.id)*(o.peso||0)/totalPeso)},0);
+  return Math.round(score);
+}
+
+// ─────────────────────────────────────────
+// Weighted performance: sum(perspPct * peso) / sum(peso)
+function weightedPerformance(){
+  var score=calcScoreCascade();
+  return score||avgPct(store.kpis);
+}
+function perspPct(pid){
+  return calcPerspScore(pid);
+}
+function totalPesos(){return store.perspectivas.reduce(function(a,p){return a+(p.peso||0)},0)}
+function setC(html){document.getElementById('content').innerHTML=html}
+function setA(html){document.getElementById('topbar-actions').innerHTML=html}
+function upBadges(){
+  ['fin','cli','pro','apr'].forEach(function(id){
+    var el=document.getElementById('nb-'+id);
+    if(el) el.textContent=store.objetivos.filter(function(o){return o.perspectiva===id}).length;
+  });
+}
+function toast(msg,type){
+  type=type||'ok';
+  document.getElementById('toast-msg').textContent=msg;
+  document.getElementById('toast-dot').style.background=type==='ok'?'var(--ok)':type==='alert'?'var(--alert)':'var(--danger)';
+  var t=document.getElementById('toast');t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show')},3000);
+
+}
+function openModal(title,body,foot){
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-body').innerHTML=body;
+  document.getElementById('modal-ft').innerHTML=foot||'<button class="btn btn-ghost btn-sm" id="mcancel">Cancelar</button>';
+  document.getElementById('modal-bd').classList.add('open');
+  var cc=document.getElementById('mcancel');if(cc)cc.addEventListener('click',closeModal);
+}
+function closeModal(){document.getElementById('modal-bd').classList.remove('open')}
+function bindNav(){document.querySelectorAll('[data-nav]').forEach(function(el){el.addEventListener('click',function(){navigate(el.dataset.nav)})})}
+
+// ══════════════════════════════════
+// AUTH
+// ══════════════════════════════════
+async function doLogin(){
+  var u=document.getElementById('li-user').value.trim();
+  var p=document.getElementById('li-pass').value.trim();
+  document.getElementById('login-err').style.display='none';
+
+  // Super admin — no DB needed
+  if(u===SUPER.login && p===SUPER.senha){
+    store.currentUser=SUPER;
+    document.getElementById('login-page').style.display='none';
+    document.getElementById('app').style.display='flex';
+    document.getElementById('sb-avatar').textContent='SA';
+    document.getElementById('sb-avatar').style.background='linear-gradient(135deg,#E8611A,#c44d10)';
+    document.getElementById('sb-name').textContent=SUPER.nome;
+    document.getElementById('sb-role').textContent='Super Admin';
+    showLoading('Carregando empresas...');
+    try{
+      allEmpresas = await loadEmpresasFromDB();
+    }catch(e){ allEmpresas=[]; }
+    hideLoading();
+    renderSuperAdmin();
+    return;
+  }
+
+  showLoading('Verificando credenciais...');
+  try{
+    // Find user in Supabase
+    var users = await sbGet('usuarios','login=eq.'+encodeURIComponent(u)+'&select=*');
+
+    var foundUser = users.find(function(x){ return (x.senha||'').trim() === p.trim(); });
+    if(!foundUser){ 
+      hideLoading(); 
+      document.getElementById('login-err').style.display='block';
+      document.getElementById('login-err').textContent='Usuário ou senha inválidos.';
+      return; 
+    }
+    if(!foundUser.ativo){
+      hideLoading();
+      document.getElementById('login-err').style.display='block';
+      document.getElementById('login-err').textContent='Usuário inativo. Contate o administrador.';
+      return;
+    }
+
+    // Load empresa
+    var emps = await sbGet('empresas','id=eq.'+foundUser.empresa_id+'&select=*');
+    if(!emps||!emps[0]){ 
+      hideLoading(); 
+      document.getElementById('login-err').style.display='block';
+      document.getElementById('login-err').textContent='Empresa não encontrada no banco.';
+      return; 
+    }
+    if(emps[0].ativo===false||emps[0].ativo==='false'){
+      hideLoading();
+      document.getElementById('login-err').style.display='block';
+      document.getElementById('login-err').textContent='Empresa inativa. Contate o administrador.';
+      return;
+    }
+    var empresa = emps[0];
+    showLoading('Carregando dados da empresa...');
+    empresa.dados = await loadEmpresaDados(empresa.id);
+    currentEmpresa = empresa;
+    // add to allEmpresas list for reference
+    allEmpresas = [empresa];
+
+    loadEmpresaStore(empresa);
+    store.currentUser = foundUser;
+    store.currentUser.avatarColor = foundUser.avatar_color;
+
+    document.getElementById('login-page').style.display='none';
+    document.getElementById('app').style.display='flex';
+    document.getElementById('sb-avatar').textContent=foundUser.avatar||'U';
+    if(foundUser.avatar_color) document.getElementById('sb-avatar').style.background=foundUser.avatar_color;
+    document.getElementById('sb-name').textContent=foundUser.nome;
+    document.getElementById('sb-role').textContent=foundUser.role;
+    var empLabel=document.getElementById('sb-brand-sub-txt');
+    if(empLabel) empLabel.textContent=empresa.nome;
+    hideLoading();
+    upBadges();
+    navigate('dashboard');
+  }catch(e){
+    hideLoading();
+    console.error('Login error:',e);
+    document.getElementById('login-err').style.display='block';
+    document.getElementById('login-err').textContent='Erro: '+e.message;
+  }
+}
+function doLogout(){
+  store.currentUser=null;
+  currentEmpresa=null;
+  allEmpresas=[];
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-page').style.display='flex';
+  // Re-show sidebar items if super admin was logged
+  document.querySelectorAll('.sb-item,.sb-group-header').forEach(function(el){el.style.display='';});
+  var sbSup=document.getElementById('sb-super-menu');if(sbSup)sbSup.remove();
+}
+
+// ══════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════
+var NAV_TITLES={dashboard:'Dashboard',mapa:'Mapa Estratégico',acoes:'Ações Estratégicas',painel:'Painel Estratégico',financeira:'Perspectiva Financeira',clientes:'Perspectiva Clientes',processos:'Processos Internos',aprendizado:'Aprendizado e Crescimento','objetivos-config':'Objetivos Estratégicos','kpis-config':'KPIs & Indicadores',iniciativas:'Iniciativas Estratégicas','perspectivas-config':'Perspectivas','metas-config':'Metas',usuarios:'Usuários',perfil:'Meu Perfil'};
+var NAV_FN={dashboard:function(){renderDashboard();},mapa:function(){renderMapa();},acoes:function(){renderAcoes();},painel:function(){renderPainel();},financeira:function(){renderPersp('fin');},clientes:function(){renderPersp('cli');},processos:function(){renderPersp('pro');},aprendizado:function(){renderPersp('apr');},'objetivos-config':function(){renderObjetivos();},'kpis-config':function(){renderKpis();},iniciativas:function(){renderIniciativas();},'metas-config':function(){renderMetasConfig();},'perspectivas-config':function(){renderPerspConfig();},usuarios:function(){renderUsuarios();},perfil:function(){renderPerfil();}};
+function canAccessConfig(){
+  var r=store.currentUser&&store.currentUser.role;
+  return r==='Administrador'||r==='Gestor'||r==='SuperAdmin';
+}
+function applyPermissions(){
+  var cfg=document.getElementById('grp-config-hd');
+  var cfgItems=document.getElementById('grp-config-items');
+  if(cfg&&cfgItems){
+    var show=canAccessConfig();
+    cfg.style.display=show?'':'none';
+    cfgItems.style.display=show?'':'none';
+  }
+}
+function navigate(page){
+  document.querySelectorAll('.sb-item').forEach(function(n){n.classList.remove('active')});
+  var el=document.getElementById('nav-'+page);if(el)el.classList.add('active');
+  document.getElementById('page-title').textContent=NAV_TITLES[page]||page;
+  setA('');if(NAV_FN[page])NAV_FN[page]();
+}
+
+// ══════════════════════════════════
+// DASHBOARD — CHARTS
+// ══════════════════════════════════
+// ══════════════════════════════════
+// APEX CHART HELPERS
+// ══════════════════════════════════
+var _apexInstances = {};
+function destroyChart(id){
+  if(_apexInstances[id]){try{_apexInstances[id].destroy()}catch(e){}delete _apexInstances[id];}
+}
+function isDarkMode(){return !document.body.classList.contains('light')}
+
+function apexTheme(){
+  return isDarkMode()
+    ? {background:'transparent',foreColor:'#94A3B8'}
+    : {background:'transparent',foreColor:'#4A5568'};
+}
+function gridColor(){return isDarkMode()?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.05)'}
+
+// Combo chart: bars (realizado) + line (meta)
+function renderKpiComboChart(elId, monthly, cor, kpiNome){
+  destroyChart(elId);
+  var txtColor = document.body.classList.contains('dark')?'#CBD5E1':'#2D3748';
+  var cats = monthly.map(function(m){return MESES[m.mes-1]});
+  var metaData = monthly.map(function(m){return m.meta});
+  var realData = monthly.map(function(m){return m.real});
+  var barColors = monthly.map(function(m){return m.real>=m.meta?'#10B981':'#EF4444'});
+
+  var opts = {
+    chart:{
+      id: elId,
+      type:'line',
+      height:240,
+      background:'transparent',
+      toolbar:{show:false},
+      fontFamily:'Inter,sans-serif',
+      animations:{enabled:true,speed:600},
+      foreColor: txtColor
+    },
+    plotOptions:{bar:{borderRadius:4,columnWidth:'52%',distributed:true}},
+    series:[
+      {name:'Realizado', type:'bar', data: realData},
+      {name:'Meta',      type:'line', data: metaData}
+    ],
+    stroke:{
+      width:[0, 2.5],
+      curve:'straight',
+      dashArray:[0, 6]
+    },
+    markers:{
+      size:[0, 5],
+      strokeWidth:2,
+      strokeColors:'#FFFFFF',
+      colors:[cor],
+      hover:{size:7}
+    },
+    colors:[
+      function(o){ return barColors[o.dataPointIndex] || '#10B981'; },
+      cor
+    ],
+    xaxis:{
+      categories: cats,
+      labels:{style:{fontSize:'11px', colors: txtColor, fontWeight:500}},
+      axisBorder:{show:false},
+      axisTicks:{show:false}
+    },
+    yaxis:{
+      labels:{
+        style:{fontSize:'11px', colors: txtColor},
+        formatter:function(v){return v}
+      }
+    },
+    grid:{
+      borderColor:document.body.classList.contains('dark')?'rgba(255,255,255,0.1)':'rgba(0,0,0,0.07)',
+      strokeDashArray:4,
+      xaxis:{lines:{show:false}},
+      yaxis:{lines:{show:true}}
+    },
+    fill:{
+      type:['solid','solid'],
+      opacity:[0.85, 1]
+    },
+    legend:{
+      show:true,
+      position:'top',
+      horizontalAlign:'right',
+      fontSize:'12px',
+      fontWeight:500,
+      markers:{radius:4},
+      labels:{colors: txtColor}
+    },
+    tooltip:{
+      shared:true,
+      intersect:false,
+      theme:'light',
+      y:{formatter:function(v, w){
+        if(w.seriesIndex===1){
+          var real = realData[w.dataPointIndex];
+          var pct  = Math.round((real / v) * 100);
+          return v + ' — ating.: ' + pct + '%';
+        }
+        return v;
+      }}
+    },
+    dataLabels:{enabled:false}
+  };
+  var chart = new ApexCharts(document.getElementById(elId), opts);
+  chart.render();
+  _apexInstances[elId] = chart;
+}
+
+// Donut chart for perspective distribution
+function renderDonutChart(elId, donutData){
+  destroyChart(elId);
+  var isDark = isDarkMode();
+  var opts = {
+    chart:{type:'donut', height:220, background:'transparent', toolbar:{show:false}, fontFamily:'Inter,sans-serif', animations:{speed:600}, foreColor:document.body.classList.contains('dark')?'#CBD5E1':'#2D3748'},
+    theme:{mode: isDark?'dark':'light'},
+    series: donutData.map(function(d){return d.pct}),
+    labels: donutData.map(function(d){return d.emoji+' '+d.nome}),
+    colors: donutData.map(function(d){return d.color}),
+    plotOptions:{donut:{size:'65%', donut:{labels:{show:true, name:{show:true,fontSize:'13px',fontWeight:600,color:document.body.classList.contains('dark')?'#F1F5F9':'#1a1a2e'}, value:{show:true,fontSize:'20px',fontWeight:700,color: document.body.classList.contains('dark')?'#F1F5F9':'#0F1923',formatter:function(v){return v+'%'}}, total:{show:true,label:'Média Geral',fontSize:'11px',fontWeight:500,color: document.body.classList.contains('dark')?'#F1F5F9':'#1a1a2e',formatter:function(w){var s=w.globals.series;return Math.round(s.reduce(function(a,b){return a+b},0)/s.length)+'%'}}}}}},
+    stroke:{width:0},
+    legend:{show:true,position:'bottom',fontSize:'12px',markers:{radius:4},labels:{colors:document.body.classList.contains('dark')?'#CBD5E1':'#2D3748'}},
+    dataLabels:{enabled:false},
+    tooltip:{y:{formatter:function(v){return v+'%'}}}
+  };
+  var chart = new ApexCharts(document.getElementById(elId), opts);
+  chart.render();
+  _apexInstances[elId] = chart;
+}
+
+// Radial bar — overall performance
+function renderRadialChart(elId, pct, cor, label){
+  destroyChart(elId);
+  var isDark = isDarkMode();
+  var opts = {
+    chart:{type:'radialBar', height:180, background:'transparent', toolbar:{show:false}, fontFamily:'Inter,sans-serif'},
+    theme:{mode: isDark?'dark':'light'},
+    series:[pct],
+    colors:[cor],
+    plotOptions:{radialBar:{hollow:{size:'60%'},dataLabels:{name:{show:false},value:{show:true,fontSize:'20px',fontWeight:700,offsetY:6,color: document.body.classList.contains('dark')?'#F1F5F9':'#0F1923',formatter:function(v){return v+'%'}}},track:{background: isDark?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.06)'}}},
+    labels:[label],
+    stroke:{lineCap:'round'},
+    chart:{type:'radialBar', height:180, background:'transparent', toolbar:{show:false}, fontFamily:'Inter,sans-serif', foreColor:document.body.classList.contains('dark')?'#CBD5E1':'#2D3748'}
+  };
+  var chart = new ApexCharts(document.getElementById(elId), opts);
+  chart.render();
+  _apexInstances[elId] = chart;
+}
+
+// Perspective performance bar chart
+function renderPerspBarChart(elId, perspData){
+  destroyChart(elId);
+  var isDark = isDarkMode();
+  var opts = {
+    chart:{type:'bar', height:180, background:'transparent', toolbar:{show:false}, fontFamily:'Inter,sans-serif', animations:{speed:500}, foreColor:document.body.classList.contains('dark')?'#CBD5E1':'#2D3748'},
+    theme:{mode: isDark?'dark':'light'},
+    series:[{name:'Atingimento', data: perspData.map(function(d){return d.pct})}],
+    colors: perspData.map(function(d){return d.color}),
+    plotOptions:{bar:{borderRadius:6, horizontal:true, distributed:true, barHeight:'55%',
+      dataLabels:{position:'top'}}},
+    dataLabels:{enabled:true, formatter:function(v){return v+'%'}, offsetX:24, style:{fontSize:'11px',fontWeight:600, colors:[document.body.classList.contains('dark')?'#F1F5F9':'#0F1923']}},
+    xaxis:{categories: perspData.map(function(d){return d.emoji+' '+d.nome}), max:100, labels:{style:{fontSize:'11px', colors:document.body.classList.contains('dark')?'#CBD5E1':'#2D3748'}, formatter:function(v){return v+'%'}}, axisBorder:{show:false}, axisTicks:{show:false}},
+    yaxis:{labels:{style:{fontSize:'12px',fontWeight:500, colors:document.body.classList.contains('dark')?'#CBD5E1':'#2D3748'}}},
+    grid:{borderColor:gridColor(), xaxis:{lines:{show:true}}, yaxis:{lines:{show:false}}},
+    legend:{show:false},
+    tooltip:{y:{formatter:function(v){return v+'%'}}}
+  };
+  var chart = new ApexCharts(document.getElementById(elId), opts);
+  chart.render();
+  _apexInstances[elId] = chart;
+}
+
+// ══════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════
+function renderDashboard(){
+  var allK=store.kpis, avg=weightedPerformance();
+  var ok=store.objetivos.filter(function(o){return o.status==='ok'}).length;
+  var al=store.objetivos.filter(function(o){return o.status==='alerta'}).length;
+  var at=store.objetivos.filter(function(o){return o.status==='atraso'}).length;
+
+  var donutData=store.perspectivas.map(function(p){
+    var objs=store.objetivos.filter(function(o){return o.perspectiva===p.id});
+    var kpis=objs.reduce(function(a,o){return a.concat(getKpis(o.id))},[]);
+    return{v:p.peso||25,pct:avgPct(kpis),color:p.cor,nome:p.nome,emoji:p.emoji,id:p.id,peso:p.peso||0};
+  });
+
+  var perspCards=store.perspectivas.map(function(p){
+    var objs=store.objetivos.filter(function(o){return o.perspectiva===p.id});
+    var kpis=objs.reduce(function(a,o){return a.concat(getKpis(o.id))},[]);
+    var pct=avgPct(kpis);
+    var pid=p.id==='fin'?'financeira':p.id==='cli'?'clientes':p.id==='pro'?'processos':'aprendizado';
+    return '<div class="kpi-card" data-nav="'+pid+'" style="cursor:pointer">'+
+      '<div class="kc-accent" style="background:'+p.cor+'"></div>'+
+      '<div style="margin-bottom:6px">'+
+        '<div class="kc-label" style="margin-bottom:0">'+p.emoji+' '+p.nome+'</div>'+
+      '</div>'+
+      '<div id="radial-'+p.id+'"></div>'+
+      '<div class="kc-sub" style="margin-top:4px">'+objs.length+' obj · '+kpis.length+' KPIs</div>'+
+    '</div>';
+  }).join('');
+
+  var filterBar='<div class="filter-row" id="dash-filters">'+
+    '<button class="fpill active" data-filter="all">Todos</button>'+
+    store.perspectivas.map(function(p){return '<button class="fpill" data-filter="'+p.id+'">'+p.emoji+' '+p.nome+'</button>'}).join('')+
+    '<button class="fpill" data-filter="ok">✅ No prazo</button>'+
+    '<button class="fpill" data-filter="alerta">⚠️ Atenção</button>'+
+    '<button class="fpill" data-filter="atraso">🔴 Atrasado</button>'+
+  '</div>';
+
+  var objList=store.objetivos.map(function(o){
+    var kpis=getKpis(o.id), pct=avgPct(kpis);
+    var p=store.perspectivas.find(function(x){return x.id===o.perspectiva});
+    var cor=p?p.cor:'#6B7FD4';
+    var kpiBlocks=kpis.map(function(k){
+      var cid='apex-kpi-'+k.id;
+      var acoes=store.acoes.filter(function(a){return a.kpi_id===k.id});
+      var abertas=acoes.filter(function(a){return a.status!=='concluida'&&a.status!=='cancelada'});
+      var stMap={planejada:'Planejada',em_andamento:'Em andamento',concluida:'Concluída',cancelada:'Cancelada'};
+      var prMap={alta:'Alta',media:'Média',baixa:'Baixa'};
+      var prColor={alta:'#DC2626',media:'#D97706',baixa:'#059669'};
+
+      // Acoes list (collapsed by default)
+      var acoesHtml='';
+      if(acoes.length){
+        acoesHtml+=
+          '<div id="acoes-list-'+k.id+'" style="display:none;margin-top:10px;border-top:1px solid var(--border);padding-top:10px">'+
+            '<div style="font-size:11px;font-weight:600;color:var(--text2);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px">⚡ Ações vinculadas ('+acoes.length+')</div>'+
+            acoes.map(function(a){
+              var sc=a.status==='concluida'?'#10B981':a.status==='em_andamento'?'#F59E0B':a.status==='cancelada'?'#9CA3AF':'#6B7FD4';
+              return '<div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:6px;display:flex;align-items:flex-start;gap:10px">'+
+                '<div style="width:8px;height:8px;border-radius:50%;background:'+sc+';flex-shrink:0;margin-top:4px"></div>'+
+                '<div style="flex:1;min-width:0">'+
+                  '<div style="font-size:12px;font-weight:600;color:var(--text)">'+a.nome+'</div>'+
+                  '<div style="font-size:11px;color:var(--text3);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap">'+
+                    '<span style="color:'+prColor[a.prioridade||'media']+'">▲ '+prMap[a.prioridade||'media']+'</span>'+
+                    '<span>'+stMap[a.status]+'</span>'+
+                    '<span>📅 '+a.prazo+'</span>'+
+                    (a.responsavel?'<span>👤 '+a.responsavel+'</span>':'')+
+                  '</div>'+
+                '</div>'+
+              '</div>';
+            }).join('')+
+          '</div>';
+      }
+
+      // Signal badge for open actions
+      var acoesBadge='';
+      if(abertas.length){
+        acoesBadge='<span class="dash-acao-badge" data-kid="'+k.id+'" style="display:inline-flex;align-items:center;gap:4px;background:rgba(245,158,11,0.15);color:#D97706;border:1px solid rgba(245,158,11,0.3);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:600;cursor:pointer;margin-left:6px" title="Ver ações abertas">⚡ '+abertas.length+' aberta'+(abertas.length!==1?'s':'')+'</span>';
+      } else if(acoes.length){
+        acoesBadge='<span style="display:inline-flex;align-items:center;gap:4px;background:rgba(16,185,129,0.12);color:#059669;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:500;margin-left:6px">✅ '+acoes.length+' concluída'+(acoes.length!==1?'s':'')+'</span>';
+      }
+
+      return '<div style="background:var(--bg3);border-radius:12px;padding:18px;margin-bottom:12px">'+
+        '<div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;gap:12px">'+
+          '<div style="flex:1;min-width:0">'+
+            '<div style="font-size:13px;font-weight:600;color:var(--text)">'+k.nome+'</div>'+
+            '<div style="font-size:11px;color:var(--text3);margin-top:4px;display:flex;align-items:center;flex-wrap:wrap;gap:4px">'+
+              '<span>Meta: <strong style="color:var(--text2)">'+k.meta+' '+k.unidade+'</strong></span>'+
+              '<span>&nbsp;·&nbsp;</span>'+
+              '<span>Atual: <strong style="color:'+pColor(k.pct)+'">'+k.atual+' '+k.unidade+'</strong></span>'+
+              (k.responsavel?'<span style="margin-left:4px">·&nbsp; 👤 <strong style="color:var(--text2)">'+k.responsavel+'</strong></span>':'')+
+              acoesBadge+
+            '</div>'+
+          '</div>'+
+          '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0">'+
+            '<div style="font-size:24px;font-weight:700;line-height:1;color:'+pColor(k.pct)+'">'+k.pct+'%</div>'+
+            '<div style="font-size:10px;color:var(--text3)">atingimento</div>'+
+          '</div>'+
+        '</div>'+
+        acoesHtml+
+        '<div id="'+cid+'" class="apex-kpi-chart" data-kid="'+k.id+'" data-cor="'+cor+'"></div>'+
+      '</div>';
+    }).join('')||'<div style="font-size:12px;color:var(--text3);padding:10px 0">Nenhum KPI vinculado.</div>';
+
+    return '<div class="acc-item" id="dobj-'+o.id+'" data-pid="'+o.perspectiva+'" data-status="'+o.status+'">'+
+      '<div class="acc-head" data-oid="'+o.id+'">'+
+        '<div style="width:4px;min-height:38px;border-radius:2px;background:'+cor+';flex-shrink:0;align-self:stretch"></div>'+
+        '<div style="flex:1;min-width:0;padding:0 8px">'+
+          '<div style="font-size:13px;font-weight:600;color:var(--text)">'+o.nome+'</div>'+
+          '<div style="font-size:11px;color:var(--text3);margin-top:2px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">'+
+            pBadge(o.perspectiva)+'<span>'+o.prazo+'</span>'+
+          '</div>'+
+        '</div>'+
+        '<div style="display:flex;align-items:center;gap:12px;flex-shrink:0">'+
+          '<div style="text-align:right">'+
+            '<div style="font-size:16px;font-weight:700;color:'+pColor(pct)+'">'+pct+'%</div>'+
+            '<div style="font-size:10px;color:var(--text3)">'+kpis.length+' KPI'+(kpis.length!==1?'s':'')+'</div>'+
+          '</div>'+
+          sBadge(o.status)+
+          '<span class="acc-chevron">▶</span>'+
+        '</div>'+
+      '</div>'+
+      '<div class="acc-body"><div style="padding-top:14px">'+kpiBlocks+'</div></div>'+
+    '</div>';
+  }).join('');
+
+  setC(
+    '<div class="page-hd"><div class="page-hd-title">Painel BSC</div><div class="page-hd-sub">Visão consolidada da execução estratégica — mês a mês</div></div>'+
+
+    // KPI summary cards
+    '<div class="g4" style="margin-bottom:20px">'+
+      '<div class="kpi-card">'+
+        '<div class="kc-accent" style="background:var(--accent)"></div>'+
+        '<div class="kc-label">Performance Geral</div>'+
+        '<div id="radial-geral"></div>'+
+      '</div>'+
+      '<div class="kpi-card" style="display:flex;flex-direction:column;justify-content:center">'+
+        '<div class="kc-accent" style="background:var(--ok)"></div>'+
+        '<div class="kc-label">No prazo</div>'+
+        '<div class="kc-val" style="color:var(--ok)">'+ok+'</div>'+
+        '<div class="kc-sub">objetivos no prazo</div>'+
+      '</div>'+
+      '<div class="kpi-card" style="display:flex;flex-direction:column;justify-content:center">'+
+        '<div class="kc-accent" style="background:var(--alert)"></div>'+
+        '<div class="kc-label">Em atenção</div>'+
+        '<div class="kc-val" style="color:var(--alert)">'+al+'</div>'+
+        '<div class="kc-sub">objetivos em alerta</div>'+
+      '</div>'+
+      '<div class="kpi-card" style="display:flex;flex-direction:column;justify-content:center">'+
+        '<div class="kc-accent" style="background:var(--danger)"></div>'+
+        '<div class="kc-label">Atrasados</div>'+
+        '<div class="kc-val" style="color:var(--danger)">'+at+'</div>'+
+        '<div class="kc-sub">objetivos atrasados</div>'+
+      '</div>'+
+    '</div>'+
+
+    // Donut + horizontal bar
+    '<div class="g2" style="margin-bottom:20px">'+
+      '<div class="card"><div class="card-title" style="margin-bottom:4px">Distribuição por perspectiva</div>'+
+        '<div class="card-sub" style="margin-bottom:12px">% de atingimento por perspectiva BSC</div>'+
+        '<div id="apex-donut"></div>'+
+      '</div>'+
+      '<div class="card"><div class="card-title" style="margin-bottom:4px">Performance por perspectiva</div>'+
+        '<div class="card-sub" style="margin-bottom:12px">Comparativo de atingimento</div>'+
+        '<div id="apex-persp-bar"></div>'+
+      '</div>'+
+    '</div>'+
+
+    // Perspective radial cards
+    '<div class="g4" style="margin-bottom:20px">'+perspCards+'</div>'+
+
+    // Objectives
+    '<div class="card">'+
+      '<div class="sec-head"><div><div class="sec-title">Objetivos estratégicos</div><div class="sec-sub">Expanda para ver KPIs e evolução mensal</div></div></div>'+
+      filterBar+
+      '<div id="dobj-list">'+objList+'</div>'+
+    '</div>'
+  );
+
+  // Render ApexCharts after DOM is ready
+  setTimeout(function(){
+    // Radial geral
+    renderRadialChart('radial-geral', avg, '#1E3A8A', 'Geral');
+
+    // Donut
+    renderDonutChart('apex-donut', donutData);
+
+    // Horizontal bar
+    renderPerspBarChart('apex-persp-bar', donutData);
+
+    // Per-perspective radials
+    store.perspectivas.forEach(function(p){
+      var objs=store.objetivos.filter(function(o){return o.perspectiva===p.id});
+      var kpis=objs.reduce(function(a,o){return a.concat(getKpis(o.id))},[]);
+      var pct=avgPct(kpis);
+      if(document.getElementById('radial-'+p.id)){
+        renderRadialChart('radial-'+p.id, pct, p.cor, p.nome);
+      }
+    });
+  }, 50);
+
+  // Bind accordion + lazy chart render
+  document.querySelectorAll('.acc-head').forEach(function(h){
+    h.addEventListener('click',function(){
+      var item=document.getElementById('dobj-'+h.dataset.oid);
+      if(!item) return;
+      var wasOpen = item.classList.contains('open');
+      item.classList.toggle('open');
+      if(!wasOpen){
+        // render KPI charts
+        setTimeout(function(){
+          item.querySelectorAll('.apex-kpi-chart').forEach(function(el){
+            var kid=+el.dataset.kid;
+            var cor=el.dataset.cor;
+            var monthly=store.monthly[kid]||[];
+            var k=store.kpis.find(function(x){return x.id===kid});
+            if(monthly.length && k){
+              renderKpiComboChart(el.id, monthly, cor, k.nome);
+            }
+          });
+        }, 60);
+      }
+    });
+  });
+
+  // Bind filters
+  document.querySelectorAll('.fpill').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      document.querySelectorAll('.fpill').forEach(function(b){b.classList.remove('active')});
+      btn.classList.add('active');
+      var f=btn.dataset.filter;
+      document.querySelectorAll('#dobj-list .acc-item').forEach(function(item){
+        var show=f==='all'||(f==='ok'||f==='alerta'||f==='atraso'?item.dataset.status===f:item.dataset.pid===f);
+        item.style.display=show?'':'none';
+      });
+    });
+  });
+
+  // Bind ver-acoes links
+  document.querySelectorAll('.ver-acoes-link').forEach(function(el){
+    el.addEventListener('click',function(e){e.stopPropagation();navigate('acoes')});
+  });
+
+  // Bind + Plano de ação buttons
+  document.querySelectorAll('.dash-nova-acao-btn').forEach(function(btn){
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      openDashAcaoModal(+btn.dataset.kid, +btn.dataset.oid);
+    });
+  });
+
+  bindNav();
+}
+
+// ══════════════════════════════════
+// MAPA
+// ══════════════════════════════════
+function renderMapa(){
+  var totalAvg = weightedPerformance();
+  var tp = totalPesos();
+
+  // Vision banner
+  var visionBox = '<div style="background:linear-gradient(135deg,#1A0E35 0%,#3D2B6B 100%);border-radius:14px;padding:20px 28px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">'
+    +'<div>'
+      +'<div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:6px">Mapa Estratégico BSC</div>'
+      +'<div style="font-size:20px;font-weight:700;color:#fff">Balanced Scorecard — visão integrada</div>'
+      +'<div style="font-size:13px;color:rgba(255,255,255,0.55);margin-top:4px">Perspectivas · Objetivos · Iniciativas · KPIs</div>'
+    +'</div>'
+    +'<div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap">'
+      +'<div style="text-align:center"><div style="font-size:32px;font-weight:700;color:#E8611A">'+totalAvg+'%</div><div style="font-size:11px;color:rgba(255,255,255,0.5)">performance ponderada</div></div>'
+      +'<div style="text-align:center"><div style="font-size:32px;font-weight:700;color:#fff">'+store.objetivos.length+'</div><div style="font-size:11px;color:rgba(255,255,255,0.5)">objetivos</div></div>'
+      +'<div style="text-align:center"><div style="font-size:32px;font-weight:700;color:#fff">'+store.iniciativas.length+'</div><div style="font-size:11px;color:rgba(255,255,255,0.5)">iniciativas</div></div>'
+      +'<div style="text-align:center"><div style="font-size:32px;font-weight:700;color:#fff">'+store.kpis.length+'</div><div style="font-size:11px;color:rgba(255,255,255,0.5)">KPIs</div></div>'
+    +'</div>'
+  +'</div>';
+
+  // Summary top cards
+  var summaryCards = store.perspectivas.map(function(p){
+    var objs = store.objetivos.filter(function(o){return o.perspectiva===p.id});
+    var kpis = objs.reduce(function(a,o){return a.concat(getKpis(o.id))},[]);
+    var pct  = avgPct(kpis);
+    return '<div style="flex:1;min-width:140px;background:#fff;border-radius:12px;padding:16px 18px;border:1.5px solid '+p.cor+'30;position:relative;overflow:hidden" class="mapa-persp-card">'
+      +'<div style="position:absolute;top:0;left:0;right:0;height:3px;background:'+p.cor+'"></div>'
+      +'<div style="font-size:11px;font-weight:600;color:'+p.cor+';letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px">'+p.emoji+' '+p.nome+'</div>'
+      +'<div style="font-size:28px;font-weight:700;color:'+p.cor+';line-height:1;margin-bottom:4px">'+pct+'%</div>'
+      +'<div style="font-size:11px;color:#9AA5B4">peso: '+(p.peso||0)+'% · '+objs.length+' obj</div>'
+      +'<div style="margin-top:10px;height:4px;background:#F0F2F5;border-radius:2px"><div style="height:4px;border-radius:2px;background:'+p.cor+';width:'+pct+'%"></div></div>'
+    +'</div>';
+  }).join('');
+
+  // ── LANES with accordion objectives + initiatives ──
+  var lanes = store.perspectivas.map(function(p, pi){
+    var objs   = store.objetivos.filter(function(o){return o.perspectiva===p.id});
+    var allK   = objs.reduce(function(a,o){return a.concat(getKpis(o.id))},[]);
+    var perspP = avgPct(allK);
+    var isLast = pi === store.perspectivas.length-1;
+
+    // Each objective as accordion
+    var objAccordions = objs.map(function(o){
+      var kpis = getKpis(o.id);
+      var pct  = avgPct(kpis);
+      var inis = store.iniciativas.filter(function(i){return i.objetivo_id===o.id});
+      var sdot = o.status==='ok'?'#10B981':o.status==='alerta'?'#F59E0B':'#EF4444';
+      var oid  = 'mobj-'+p.id+'-'+o.id;
+
+      // KPIs list
+      var kpiList = kpis.length
+        ? '<div style="margin-top:10px">'
+            +'<div style="font-size:10px;font-weight:600;color:'+p.cor+';letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px">📊 Indicadores</div>'
+            +'<div style="display:flex;flex-direction:column;gap:5px">'
+            + kpis.map(function(k){
+                return '<div style="display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid #E8EAF0;border-radius:6px;padding:6px 10px">'
+                  +'<div>'
+                    +'<div style="font-size:11px;font-weight:500;color:#1A202C">'+k.nome+'</div>'
+                    +'<div style="font-size:10px;color:#9AA5B4">Meta: '+k.meta+' '+k.unidade+' · Atual: '+k.atual+' '+k.unidade+'</div>'
+                  +'</div>'
+                  +'<div style="font-size:13px;font-weight:700;color:'+(k.pct>=75?'#10B981':k.pct>=50?'#F59E0B':'#EF4444')+'">'+k.pct+'%</div>'
+                +'</div>';
+              }).join('')
+            +'</div>'
+          +'</div>'
+        : '';
+
+      // Initiatives list
+      var iniList = inis.length
+        ? '<div style="margin-top:10px">'
+            +'<div style="font-size:10px;font-weight:600;color:'+p.cor+';letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px">🚀 Iniciativas</div>'
+            +'<div style="display:flex;flex-direction:column;gap:5px">'
+            + inis.map(function(i){
+                var ic = i.status==='ok'?'#10B981':i.status==='alerta'?'#F59E0B':'#EF4444';
+                return '<div style="display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #E8EAF0;border-radius:6px;padding:6px 10px">'
+                  +'<div style="width:6px;height:6px;border-radius:50%;background:'+ic+';flex-shrink:0"></div>'
+                  +'<div style="flex:1">'
+                    +'<div style="font-size:11px;font-weight:500;color:#1A202C">'+i.nome+'</div>'
+                    +'<div style="font-size:10px;color:#9AA5B4">'+i.prazo+'</div>'
+                  +'</div>'
+                +'</div>';
+              }).join('')
+            +'</div>'
+          +'</div>'
+        : '';
+
+      return '<div class="mapa-acc-item" id="'+oid+'" style="border:1px solid #E8EAF0;border-radius:10px;overflow:hidden;margin-bottom:8px;background:#fff">'
+        // Accordion header
+        +'<div class="mapa-acc-hd" data-moid="'+oid+'" style="display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;transition:background .15s">'
+          +'<div style="width:6px;height:6px;border-radius:50%;background:'+sdot+';flex-shrink:0"></div>'
+          +'<div style="flex:1;min-width:0">'
+            +'<div style="font-size:12px;font-weight:600;color:#1A202C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+o.nome+'</div>'
+            +'<div style="font-size:10px;color:#9AA5B4;margin-top:1px">'+kpis.length+' KPI'+(kpis.length!==1?'s':'')+' · '+inis.length+' iniciativa'+(inis.length!==1?'s':'')+'</div>'
+          +'</div>'
+          +'<div style="display:flex;align-items:center;gap:8px;flex-shrink:0">'
+            +'<div style="font-size:13px;font-weight:700;color:'+(pct>=75?'#10B981':pct>=50?'#F59E0B':'#EF4444')+'">'+pct+'%</div>'
+            +'<span class="mapa-chevron" style="font-size:10px;color:#C4C9D4;transition:transform .2s">▶</span>'
+          +'</div>'
+        +'</div>'
+        // Accordion body
+        +'<div class="mapa-acc-body" style="display:none;padding:0 14px 12px;border-top:1px solid #F0F2F5;background:#FAFBFC">'
+          +(o.descricao?'<div style="font-size:12px;color:#6B7280;padding:10px 0 4px;line-height:1.6">'+o.descricao+'</div>':'')
+          +kpiList
+          +iniList
+        +'</div>'
+      +'</div>';
+    }).join('') || '<div style="color:#C4C9D4;font-size:12px;padding:8px 0;font-style:italic">Sem objetivos cadastrados</div>';
+
+    return '<div style="position:relative">'
+      // Lane card
+      +'<div style="background:#fff;border-radius:14px;border:1px solid #E8EAF0;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,0.04)">'
+        // Left colored panel
+        +'<div style="display:flex;align-items:stretch">'
+          +'<div style="width:140px;flex-shrink:0;background:'+p.cor+'08;border-right:2px solid '+p.cor+'20;padding:20px 16px;display:flex;flex-direction:column;justify-content:flex-start">'
+            +'<div style="font-size:20px;margin-bottom:8px">'+p.emoji+'</div>'
+            +'<div style="font-size:11px;font-weight:700;color:'+p.cor+';letter-spacing:.04em;text-transform:uppercase;line-height:1.4">'+p.nome+'</div>'
+            +'<div style="margin-top:12px;font-size:22px;font-weight:700;color:'+p.cor+'">'+perspP+'%</div>'
+            +'<div style="font-size:10px;color:#9AA5B4;margin-top:2px">performance</div>'
+            +'<div style="margin-top:8px;font-size:10px;color:#9AA5B4">peso: <strong style="color:'+p.cor+'">'+(p.peso||0)+'%</strong></div>'
+            +'<div style="margin-top:10px;height:3px;background:#E8EAF0;border-radius:2px"><div style="height:3px;background:'+p.cor+';border-radius:2px;width:'+perspP+'%"></div></div>'
+          +'</div>'
+          // Right: objectives accordions
+          +'<div style="flex:1;padding:16px 18px;background:#F9FAFB">'
+            +'<div style="font-size:10px;font-weight:600;color:#9AA5B4;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px">'+objs.length+' objetivo'+(objs.length!==1?'s':'')+' · clique para expandir</div>'
+            +objAccordions
+          +'</div>'
+        +'</div>'
+      +'</div>'
+      // Arrow connector
+      +(!isLast
+        ? '<div style="display:flex;justify-content:center;align-items:center;height:32px">'
+            +'<div style="display:flex;flex-direction:column;align-items:center;gap:2px">'
+              +'<div style="width:2px;height:12px;background:linear-gradient(to bottom,#CBD5E1,#94A3B8)"></div>'
+              +'<div style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid #94A3B8"></div>'
+            +'</div>'
+            +'<div style="font-size:10px;color:#B0BAC9;letter-spacing:.06em;text-transform:uppercase;margin-left:16px">causa &amp; efeito</div>'
+          +'</div>'
+        : '')
+    +'</div>';
+  }).join('');
+
+  // Legend
+  var legend = '<div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:20px;padding:14px 18px;background:#fff;border-radius:10px;border:1px solid #E8EAF0;align-items:center">'
+    +'<div style="font-size:11px;font-weight:600;color:#4A5568;letter-spacing:.04em;text-transform:uppercase">Status:</div>'
+    +'<div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#4A5568"><div style="width:8px;height:8px;border-radius:50%;background:#10B981"></div>No prazo</div>'
+    +'<div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#4A5568"><div style="width:8px;height:8px;border-radius:50%;background:#F59E0B"></div>Atenção</div>'
+    +'<div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#4A5568"><div style="width:8px;height:8px;border-radius:50%;background:#EF4444"></div>Atrasado</div>'
+    +'<div style="margin-left:auto;font-size:11px;color:#9AA5B4">↓ Cada perspectiva sustenta a superior</div>'
+  +'</div>';
+
+  setC(
+    '<div class="page-hd"><div class="page-hd-title">Mapa Estratégico</div><div class="page-hd-sub">Perspectivas · Objetivos · Iniciativas · KPIs — visão integrada</div></div>'
+    +visionBox
+    +'<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px">'+summaryCards+'</div>'
+    +'<div style="display:flex;flex-direction:column;gap:0">'+lanes+'</div>'
+    +legend
+  );
+
+  // Bind objective accordions
+  document.querySelectorAll('.mapa-acc-hd').forEach(function(hd){
+    hd.addEventListener('click',function(){
+      var item = document.getElementById(hd.dataset.moid);
+      if(!item) return;
+      var body  = item.querySelector('.mapa-acc-body');
+      var chev  = item.querySelector('.mapa-chevron');
+      var open  = body.style.display==='block';
+      body.style.display = open ? 'none' : 'block';
+      chev.style.transform = open ? '' : 'rotate(90deg)';
+      hd.style.background = open ? '' : '#F4F7FB';
+    });
+  });
+}
+
+// ══════════════════════════════════
+// PERSPECTIVA
+// ══════════════════════════════════
+function renderPersp(pid){
+  var p=store.perspectivas.find(function(x){return x.id===pid});
+  var objs=store.objetivos.filter(function(o){return o.perspectiva===pid});
+  var allK=objs.reduce(function(a,o){return a.concat(getKpis(o.id))},[]);
+  var pct=avgPct(allK);
+  var items=objs.map(function(obj){
+    var kpis=getKpis(obj.id),op=avgPct(kpis);
+    var kTable=kpis.length?'<table style="margin-top:10px"><thead><tr><th>Indicador</th><th>Meta</th><th>Atual</th><th>Progresso</th></tr></thead><tbody>'+
+      kpis.map(function(k){return '<tr><td>'+k.nome+'</td><td>'+k.meta+' '+k.unidade+'</td><td>'+k.atual+' '+k.unidade+'</td>'+
+        '<td><div class="prog-cell"><div class="prog-bar"><div class="prog-fill" style="width:'+k.pct+'%;background:'+pColor(k.pct)+'"></div></div><span style="color:'+pColor(k.pct)+';font-size:12px;font-weight:600;min-width:32px">'+k.pct+'%</span></div></td></tr>'}).join('')+
+      '</tbody></table>':'';
+    return '<div class="acc-item" id="pacc-'+obj.id+'">'+
+      '<div class="acc-head" data-oid2="'+obj.id+'">'+
+        '<div style="width:4px;height:36px;border-radius:2px;background:'+p.cor+';flex-shrink:0"></div>'+
+        '<div style="flex:1;padding:0 8px"><div style="font-size:13px;font-weight:600">'+obj.nome+'</div>'+
+        '<div style="font-size:11px;color:var(--text3);margin-top:2px">'+obj.prazo+'</div></div>'+
+        '<div style="display:flex;align-items:center;gap:12px">'+sBadge(obj.status)+'<span style="font-size:14px;font-weight:700;color:'+pColor(op)+'">'+op+'%</span><span class="acc-chevron">▶</span></div>'+
+      '</div>'+
+      '<div class="acc-body"><p style="font-size:13px;color:var(--text3);padding:12px 0 8px">'+obj.descricao+'</p>'+kTable+
+        '<div style="display:flex;gap:8px;margin-top:12px">'+
+          '<button class="btn btn-ghost btn-sm eobj-btn" data-id="'+obj.id+'">Editar</button>'+
+        '</div>'+
+      '</div></div>';
+  }).join('')||'<div style="text-align:center;padding:40px;color:var(--text3)">Nenhum objetivo cadastrado.</div>';
+
+  setC('<div class="page-hd"><div class="page-hd-title">'+p.emoji+' '+p.nome+'</div><div class="page-hd-sub">'+p.descricao+'</div></div>'+
+    '<div class="g3" style="margin-bottom:20px">'+
+      '<div class="kpi-card"><div class="kc-accent" style="background:'+p.cor+'"></div><div class="kc-label">Performance</div><div class="kc-val" style="color:'+p.cor+'">'+pct+'%</div><div class="kc-bar"><div class="kc-fill" style="width:'+pct+'%;background:'+p.cor+'"></div></div></div>'+
+      '<div class="kpi-card"><div class="kc-accent" style="background:'+p.cor+'"></div><div class="kc-label">Objetivos</div><div class="kc-val">'+objs.length+'</div></div>'+
+      '<div class="kpi-card"><div class="kc-accent" style="background:'+p.cor+'"></div><div class="kc-label">KPIs</div><div class="kc-val">'+allK.length+'</div></div>'+
+    '</div>'+
+    '<div class="card"><div class="sec-head"><div class="sec-title">Objetivos</div>'+
+      '<button class="btn btn-primary btn-sm" id="btn-novo-obj-p" data-pid="'+pid+'">+ Novo objetivo</button></div>'+
+      items+'</div>'
+  );
+  document.querySelectorAll('[data-oid2]').forEach(function(h){
+    h.addEventListener('click',function(){document.getElementById('pacc-'+h.dataset.oid2).classList.toggle('open')});
+  });
+  document.querySelectorAll('.eobj-btn').forEach(function(b){b.addEventListener('click',function(){openEditObj(+b.dataset.id)})});
+  var nb=document.getElementById('btn-novo-obj-p');
+  if(nb)nb.addEventListener('click',function(){openNewObj(nb.dataset.pid)});
+}
+
+// ══════════════════════════════════
+// OBJETIVOS CONFIG
+// ══════════════════════════════════
+function renderObjetivos(){
+  var rows=store.objetivos.map(function(o){
+    var kpis=getKpis(o.id),pct=avgPct(kpis);
+    return '<tr><td>'+o.nome+'</td><td>'+pBadge(o.perspectiva)+'</td><td>'+o.responsavel+'</td><td>'+o.prazo+'</td>'+
+      '<td><div class="prog-cell"><div class="prog-bar"><div class="prog-fill" style="width:'+pct+'%;background:'+pColor(pct)+'"></div></div><span style="font-size:12px;font-weight:600;color:'+pColor(pct)+';min-width:32px">'+pct+'%</span></div></td>'+
+      '<td>'+sBadge(o.status)+'</td>'+
+      '<td><button class="btn btn-ghost btn-sm eobj-btn2" data-id="'+o.id+'" style="margin-right:4px">Editar</button><button class="btn btn-danger btn-sm dobj-btn" data-id="'+o.id+'">Excluir</button></td></tr>';
+  }).join('');
+  setC('<div class="card"><div class="sec-head"><div><div class="sec-title">Objetivos Estratégicos</div><div class="sec-sub">'+store.objetivos.length+' objetivos</div></div><button class="btn btn-primary btn-sm" id="bno">+ Novo objetivo</button></div>'+
+    '<div class="tbl-wrap"><table><thead><tr><th>Objetivo</th><th>Perspectiva</th><th>Prazo</th><th>Progresso</th><th>Status</th><th>Ações</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>');
+  document.getElementById('bno').addEventListener('click',function(){openNewObj()});
+  document.querySelectorAll('.eobj-btn2').forEach(function(b){b.addEventListener('click',function(){openEditObj(+b.dataset.id)})});
+  document.querySelectorAll('.dobj-btn').forEach(function(b){b.addEventListener('click',function(){
+    if(!confirm('Excluir este objetivo?'))return;
+    store.objetivos=store.objetivos.filter(function(o){return o.id!==+b.dataset.id});
+    store.kpis=store.kpis.filter(function(k){return k.objetivo_id!==+b.dataset.id});
+    store.iniciativas=store.iniciativas.filter(function(i){return i.objetivo_id!==+b.dataset.id});
+    upBadges();toast('Excluído','alert');renderObjetivos();
+  })});
+}
+function perspOpts(sel){return store.perspectivas.map(function(p){return '<option value="'+p.id+'"'+(p.id===sel?' selected':'')+'>'+p.emoji+' '+p.nome+'</option>'}).join('')}
+function sOpts(sel){return ['ok','alerta','atraso'].map(function(s){return '<option value="'+s+'"'+(s===sel?' selected':'')+'>'+{ok:'No prazo',alerta:'Atenção',atraso:'Atrasado'}[s]+'</option>'}).join('')}
+function openNewObj(pid){
+  openModal('Novo objetivo','<div class="gf" style="gap:14px">'+
+    '<div class="form-group full"><label>Nome</label><input id="on" placeholder="Ex: Crescer receita"></div>'+
+    '<div class="form-group full"><label>Descrição</label><textarea id="od"></textarea></div>'+
+    '<div class="form-group"><label>Perspectiva</label><select id="op">'+perspOpts(pid)+'</select></div>'+
+    
+    '<div class="form-group"><label>Status</label><select id="os">'+sOpts()+'</select></div></div>',
+    '<button class="btn btn-ghost btn-sm" id="mcancel">Cancelar</button><button class="btn btn-primary btn-sm" id="msave">Salvar</button>');
+  document.getElementById('mcancel').addEventListener('click',closeModal);
+  document.getElementById('msave').addEventListener('click',function(){
+    var n=document.getElementById('on').value.trim();
+    if(!n){toast('Preencha o nome','danger');return}
+    store.objetivos.push({id:store.nextId.obj++,perspectiva:document.getElementById('op').value,nome:n,descricao:document.getElementById('od').value.trim(),prazo:document.getElementById('oz').value.trim(),status:document.getElementById('os').value});
+    upBadges();closeModal();toast('Objetivo criado');renderObjetivos();
+  });
+}
+function openEditObj(id){
+  var o=store.objetivos.find(function(x){return x.id===id});
+  openModal('Editar objetivo','<div class="gf" style="gap:14px">'+
+    '<div class="form-group full"><label>Nome</label><input id="on" value="'+o.nome+'"></div>'+
+    '<div class="form-group full"><label>Descrição</label><textarea id="od">'+(o.descricao||'')+'</textarea></div>'+
+    '<div class="form-group"><label>Perspectiva</label><select id="op">'+perspOpts(o.perspectiva)+'</select></div>'+
+    
+    '<div class="form-group"><label>Status</label><select id="os">'+sOpts(o.status)+'</select></div></div>',
+    '<button class="btn btn-ghost btn-sm" id="mcancel">Cancelar</button><button class="btn btn-primary btn-sm" id="msave">Salvar</button>');
+  document.getElementById('mcancel').addEventListener('click',closeModal);
+  document.getElementById('msave').addEventListener('click',function(){
+    var n=document.getElementById('on').value.trim();if(!n){toast('Preencha','danger');return}
+    o.nome=n;o.descricao=document.getElementById('od').value.trim();o.perspectiva=document.getElementById('op').value;
+    o.peso=+document.getElementById('opeso').value||0;
+    o.prazo=document.getElementById('oz').value.trim();o.status=document.getElementById('os').value;
+    upBadges();closeModal();toast('Atualizado');renderObjetivos();
+  });
+}
+
+// ══════════════════════════════════
+// KPIS
+// ══════════════════════════════════
+function renderKpis(){
+  var activeTab='kpis';
+  var kpiRows=store.kpis.map(function(k){
+    var obj=store.objetivos.find(function(o){return o.id===k.objetivo_id});
+    var acoesCnt=store.acoes.filter(function(a){return a.kpi_id===k.id}).length;
+    var medBadge=k.medida==='menor_melhor'
+      ?'<span class="badge" style="background:rgba(239,68,68,0.1);color:#DC2626">📉 Menor melhor</span>'
+      :'<span class="badge" style="background:rgba(16,185,129,0.1);color:#059669">📈 Maior melhor</span>';
+    return '<tr>'+
+      '<td>'+
+        '<div style="font-weight:600;color:var(--text)">'+k.nome+'</div>'+
+        (k.responsavel?'<div style="font-size:11px;color:var(--text3);margin-top:2px">👤 '+k.responsavel+'</div>':'')+
+      '</td>'+
+      '<td>'+(obj?pBadge(obj.perspectiva):'')+'</td>'+
+      '<td>'+(obj?obj.nome:'—')+'</td>'+
+      '<td>'+medBadge+'</td>'+
+      '<td><span style="font-size:13px;font-weight:600;color:var(--accent)">'+(k.peso||0)+'%</span></td>'+
+      '<td>'+k.meta+' '+k.unidade+'</td>'+
+      '<td>'+k.atual+' '+k.unidade+'</td>'+
+      '<td><div class="prog-cell"><div class="prog-bar"><div class="prog-fill" style="width:'+k.pct+'%;background:'+pColor(k.pct)+'"></div></div><span style="font-size:12px;font-weight:600;color:'+pColor(k.pct)+';min-width:32px">'+k.pct+'%</span></div></td>'+
+      '<td><span class="badge b-accent" style="cursor:pointer" data-kid="'+k.id+'" title="Ver ações deste KPI">⚡ '+acoesCnt+'</span></td>'+
+      '<td><button class="btn btn-ghost btn-sm ekpi-btn" data-id="'+k.id+'" style="margin-right:4px">Editar</button><button class="btn btn-danger btn-sm dkpi-btn" data-id="'+k.id+'">Excluir</button></td>'+
+    '</tr>';
+  }).join('');
+
+  var prioMap={alta:'b-danger',media:'b-alert',baixa:'b-ok'};
+  var stMap={planejada:'b-accent',em_andamento:'b-alert',concluida:'b-ok',cancelada:'b-danger'};
+  var stLabel={planejada:'Planejada',em_andamento:'Em andamento',concluida:'Concluída',cancelada:'Cancelada'};
+  var prioLabel={alta:'Alta',media:'Média',baixa:'Baixa'};
+
+  var acaoRows=store.acoes.map(function(a){
+    var kpi=store.kpis.find(function(k){return k.id===a.kpi_id});
+    var obj=store.objetivos.find(function(o){return o.id===a.objetivo_id});
+    return '<tr>'+
+      '<td>'+a.nome+'</td>'+
+      '<td>'+(kpi?kpi.nome:'—')+'</td>'+
+      '<td>'+(obj?pBadge(obj.perspectiva):'')+'</td>'+
+      '<td><span class="badge '+(prioMap[a.prioridade]||'b-accent')+'">'+prioLabel[a.prioridade]+'</span></td>'+
+      '<td>'+a.responsavel+'</td>'+
+      '<td>'+a.prazo+'</td>'+
+      '<td><span class="badge '+(stMap[a.status]||'b-accent')+'">'+stLabel[a.status]+'</span></td>'+
+      '<td><button class="btn btn-ghost btn-sm eacao-btn" data-id="'+a.id+'" style="margin-right:4px">Editar</button><button class="btn btn-danger btn-sm dacao-btn" data-id="'+a.id+'">Excluir</button></td>'+
+    '</tr>';
+  }).join('');
+
+  var tabs='<div style="display:flex;gap:2px;background:var(--bg3);border-radius:10px;padding:4px;margin-bottom:20px;width:fit-content">'+
+    '<button class="tab-pill'+(activeTab==='kpis'?' active':'')+' " id="tab-kpis" style="padding:7px 20px;border-radius:7px;font-size:13px;cursor:pointer;border:none;font-family:Inter,sans-serif;font-weight:500;background:'+(activeTab==='kpis'?'#fff':'transparent')+';color:'+(activeTab==='kpis'?'var(--text)':'var(--text2)')+';box-shadow:'+(activeTab==='kpis'?'0 1px 4px rgba(0,0,0,0.1)':'none')+'">📊 KPIs & Indicadores</button>'+
+    '<button class="tab-pill'+(activeTab==='acoes'?' active':'')+' " id="tab-acoes-kpi" style="padding:7px 20px;border-radius:7px;font-size:13px;cursor:pointer;border:none;font-family:Inter,sans-serif;font-weight:500;background:'+(activeTab==='acoes'?'#fff':'transparent')+';color:'+(activeTab==='acoes'?'var(--text)':'var(--text2)')+';box-shadow:'+(activeTab==='acoes'?'0 1px 4px rgba(0,0,0,0.1)':'none')+'">⚡ Ações <span style="background:var(--accent);color:#fff;border-radius:10px;padding:1px 7px;font-size:10px;margin-left:4px">'+store.acoes.length+'</span></button>'+
+  '</div>';
+
+  var kpiPanel='<div id="panel-kpis">' +
+    '<div class="tbl-wrap"><table><thead><tr><th>Indicador / Responsável</th><th>Perspectiva</th><th>Objetivo</th><th>Medida</th><th>Meta</th><th>Atual</th><th>Progresso</th><th>Ações</th><th>Opções</th></tr></thead><tbody>'+kpiRows+'</tbody></table></div>'+
+  '</div>';
+
+  var acaoPanel='';
+
+  setC('<div class="card">'+
+    '<div class="sec-head">'+
+      '<div><div class="sec-title">KPIs & Indicadores</div>'+
+      '<div class="sec-sub">'+store.kpis.length+' indicadores cadastrados</div></div>'+
+      '<button class="btn btn-primary btn-sm" id="bnk">+ Novo KPI</button>'+
+    '</div>'+
+    tabs+kpiPanel+acaoPanel+
+  '</div>');
+
+
+
+  document.getElementById('bnk').addEventListener('click',function(){openKpiModal()});
+  document.querySelectorAll('.ekpi-btn').forEach(function(b){b.addEventListener('click',function(){openKpiModal(+b.dataset.id)})});
+  document.querySelectorAll('.dkpi-btn').forEach(function(b){b.addEventListener('click',function(){
+    if(!confirm('Excluir KPI?'))return;
+    store.kpis=store.kpis.filter(function(k){return k.id!==+b.dataset.id});
+    toast('Excluído','alert');renderKpis();
+  })});
+  document.querySelectorAll('[data-kid]').forEach(function(b){
+    b.addEventListener('click',function(){navigate('acoes')});
+  });
+}
+function objOpts(sel){return store.objetivos.map(function(o){return '<option value="'+o.id+'"'+(o.id===sel?' selected':'')+'>'+o.nome+'</option>'}).join('')}
+function openKpiModal(id){
+  var k=id?store.kpis.find(function(x){return x.id===id}):null;
+  var medidaOpts=[
+    {val:'maior_melhor', label:'📈 Maior é melhor (ex: receita, NPS, retenção)'},
+    {val:'menor_melhor', label:'📉 Menor é melhor (ex: custo, retrabalho, tempo)'}
+  ].map(function(o){
+    return '<option value="'+o.val+'"'+(k&&k.medida===o.val?' selected':'')+'>'+o.label+'</option>';
+  }).join('');
+
+  openModal(id?'Editar KPI':'Novo KPI',
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">'+
+      '<div class="form-group full"><label>Nome do indicador</label><input id="kn" value="'+(k?k.nome:'')+'" placeholder="Ex: Receita anual"></div>'+
+      '<div class="form-group full"><label>Objetivo vinculado</label><select id="ko">'+objOpts(k?k.objetivo_id:null)+'</select></div>'+
+
+      // Separator
+      '<div style="grid-column:1/-1;border-top:1px solid var(--border);padding-top:4px;font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.06em;text-transform:uppercase">Definição da medida</div>'+
+
+      '<div class="form-group full">'+
+        '<label>Tipo de medida</label>'+
+        '<select id="kmed">'+medidaOpts+'</select>'+
+        '<div style="font-size:11px;color:var(--text3);margin-top:5px">Define se o ideal é o valor subir ou cair em relação à meta.</div>'+
+      '</div>'+
+
+      // Separator
+      '<div style="grid-column:1/-1;border-top:1px solid var(--border);padding-top:4px;font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.06em;text-transform:uppercase">Peso e valores</div>'+
+    '<div class="form-group">'+
+      '<label>Peso dentro do objetivo (%)</label>'+
+      '<input id="kpeso" type="number" min="0" max="100" value="'+(k&&k.peso?k.peso:0)+'">'+
+      '<div style="font-size:11px;color:var(--text3);margin-top:4px">A soma dos pesos dos indicadores deste objetivo deve ser 100%</div>'+
+    '</div>'+
+
+      '<div class="form-group"><label>Unidade de medida</label><input id="ku" value="'+(k?k.unidade:'')+'" placeholder="R$, %, dias, pts..."></div>'+
+      '<div style="grid-column:1/-1;border-top:1px solid var(--border);padding-top:4px;font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.06em;text-transform:uppercase">Responsável</div>'+
+
+      '<div class="form-group full"><label>Responsável pelo indicador</label><input id="kresp" value="'+(k&&k.responsavel?k.responsavel:'')+'" placeholder="Nome do responsável"></div>'+
+    '</div>',
+    '<button class="btn btn-ghost btn-sm" id="mcancel">Cancelar</button><button class="btn btn-primary btn-sm" id="msave">Salvar KPI</button>');
+
+  document.getElementById('mcancel').addEventListener('click',closeModal);
+  document.getElementById('msave').addEventListener('click',function(){
+    var n=document.getElementById('kn').value.trim();
+    if(!n){toast('Preencha o nome do indicador','danger');return}
+    var d={
+      nome:n,
+      objetivo_id:+document.getElementById('ko').value,
+      medida:document.getElementById('kmed').value,
+      peso:+document.getElementById('kpeso').value||0,
+      meta:'0', atual:'0', pct:0,
+      unidade:document.getElementById('ku').value.trim(),
+      responsavel:document.getElementById('kresp').value.trim()
+    };
+    // Validate peso sum
+    var oid2=+document.getElementById('ko').value;
+    var pesoUsadoK=store.kpis.filter(function(k2){return k2.objetivo_id===oid2&&(!id||k2.id!==id)}).reduce(function(a,k2){return a+(k2.peso||0)},0);
+    if(pesoUsadoK+(d.peso||0)>100){toast('Soma dos pesos dos indicadores deste objetivo ultrapassaria 100% ('+(pesoUsadoK+d.peso)+'%)','danger');return;}
+    if(id){Object.assign(k,d);toast('KPI atualizado')}
+    else{store.kpis.push(Object.assign({id:store.nextId.kpi++},d));toast('KPI criado')}
+    closeModal();renderKpis();
+  });
+}
+
+// ══════════════════════════════════
+// INICIATIVAS
+// ══════════════════════════════════
+function renderIniciativas(){
+  var rows=store.iniciativas.map(function(i){
+    var obj=store.objetivos.find(function(o){return o.id===i.objetivo_id});
+    return '<tr><td>'+i.nome+'</td><td>'+(obj?pBadge(obj.perspectiva):'')+'</td><td>'+(obj?obj.nome:'—')+'</td><td>'+i.responsavel+'</td><td>'+i.prazo+'</td><td>'+sBadge(i.status)+'</td>'+
+      '<td><button class="btn btn-ghost btn-sm eini-btn" data-id="'+i.id+'" style="margin-right:4px">Editar</button><button class="btn btn-danger btn-sm dini-btn" data-id="'+i.id+'">Excluir</button></td></tr>';
+  }).join('');
+  setC('<div class="card"><div class="sec-head"><div><div class="sec-title">Iniciativas Estratégicas</div><div class="sec-sub">'+store.iniciativas.length+' iniciativas</div></div><button class="btn btn-primary btn-sm" id="bni">+ Nova iniciativa</button></div>'+
+    '<div class="tbl-wrap"><table><thead><tr><th>Iniciativa</th><th>Perspectiva</th><th>Objetivo</th><th>Responsável</th><th>Prazo</th><th>Status</th><th>Ações</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>');
+  document.getElementById('bni').addEventListener('click',function(){openIniModal()});
+  document.querySelectorAll('.eini-btn').forEach(function(b){b.addEventListener('click',function(){openIniModal(+b.dataset.id)})});
+  document.querySelectorAll('.dini-btn').forEach(function(b){b.addEventListener('click',function(){
+    if(!confirm('Excluir?'))return;
+    store.iniciativas=store.iniciativas.filter(function(i){return i.id!==+b.dataset.id});
+    toast('Excluída','alert');renderIniciativas();
+  })});
+}
+function openIniModal(id){
+  var i=id?store.iniciativas.find(function(x){return x.id===id}):null;
+  openModal(id?'Editar iniciativa':'Nova iniciativa','<div class="gf" style="gap:14px">'+
+    '<div class="form-group full"><label>Nome</label><input id="in" value="'+(i?i.nome:'')+'" placeholder="Ex: Implantação CRM"></div>'+
+    '<div class="form-group full"><label>Objetivo vinculado</label><select id="io">'+objOpts(i?i.objetivo_id:null)+'</select></div>'+
+    '<div class="form-group"><label>Responsável</label><input id="ir" value="'+(i?i.responsavel:'')+'"></div>'+
+    '<div class="form-group"><label>Prazo</label><input id="iz" value="'+(i?i.prazo:'')+'" placeholder="Jun 2025"></div>'+
+    '<div class="form-group"><label>Status</label><select id="is">'+sOpts(i?i.status:null)+'</select></div></div>',
+    '<button class="btn btn-ghost btn-sm" id="mcancel">Cancelar</button><button class="btn btn-primary btn-sm" id="msave">Salvar</button>');
+  document.getElementById('mcancel').addEventListener('click',closeModal);
+  document.getElementById('msave').addEventListener('click',function(){
+    var n=document.getElementById('in').value.trim();if(!n){toast('Preencha','danger');return}
+    var d={nome:n,objetivo_id:+document.getElementById('io').value,responsavel:document.getElementById('ir').value.trim(),prazo:document.getElementById('iz').value.trim(),status:document.getElementById('is').value};
+    if(id){Object.assign(i,d);toast('Atualizada')}else{store.iniciativas.push(Object.assign({id:store.nextId.ini++},d));toast('Criada')}
+    closeModal();renderIniciativas();
+  });
+}
+
+function kpiOpts(sel){return store.kpis.map(function(k){return '<option value="'+k.id+'"'+(k.id===sel?' selected':'')+'>'+k.nome+'</option>'}).join('')}
+
+function openDashAcaoModal(kid, oid){
+  var k=store.kpis.find(function(x){return x.id===kid});
+  var prioOpts=['alta','media','baixa'].map(function(p){
+    return '<option value="'+p+'">'+{alta:'🔴 Alta',media:'🟡 Média',baixa:'🟢 Baixa'}[p]+'</option>';
+  }).join('');
+  var statusOpts=['planejada','em_andamento','concluida','cancelada'].map(function(s){
+    return '<option value="'+s+'">'+{planejada:'Planejada',em_andamento:'Em andamento',concluida:'Concluída',cancelada:'Cancelada'}[s]+'</option>';
+  }).join('');
+
+  openModal('Nova ação — '+( k?k.nome:'KPI'),
+    '<div style="background:var(--bg3);border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:var(--text2)">'+
+      '📊 Indicador: <strong style="color:var(--text)">'+(k?k.nome:'—')+'</strong>'+
+      (k&&k.responsavel?' &nbsp;·&nbsp; 👤 <strong>'+k.responsavel+'</strong>':'')+
+    '</div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">'+
+      '<div class="form-group full"><label>Nome da ação</label><input id="da-nome" placeholder="Ex: Implementar processo de revisão"></div>'+
+      '<div class="form-group full"><label>Descrição</label><textarea id="da-desc" placeholder="Detalhe o que será feito..."></textarea></div>'+
+      '<div class="form-group"><label>Responsável</label><input id="da-resp" value="'+(k&&k.responsavel?k.responsavel:'')+'" placeholder="Nome do responsável"></div>'+
+      '<div class="form-group"><label>Prazo</label><input id="da-prazo" placeholder="Ex: Jun 2025"></div>'+
+      '<div class="form-group"><label>Prioridade</label><select id="da-prio">'+prioOpts+'</select></div>'+
+      '<div class="form-group"><label>Status</label><select id="da-status">'+statusOpts+'</select></div>'+
+    '</div>',
+    '<button class="btn btn-ghost btn-sm" id="mcancel">Cancelar</button>'+
+    '<button class="btn btn-primary btn-sm" id="msave">Salvar ação</button>'
+  );
+  document.getElementById('mcancel').addEventListener('click', closeModal);
+  document.getElementById('msave').addEventListener('click', function(){
+    var nome=document.getElementById('da-nome').value.trim();
+    if(!nome){toast('Preencha o nome da ação','danger');return;}
+    store.acoes.push({
+      id: store.nextId.acao++,
+      nome: nome,
+      descricao: document.getElementById('da-desc').value.trim(),
+      kpi_id: kid,
+      objetivo_id: oid,
+      responsavel: document.getElementById('da-resp').value.trim(),
+      prazo: document.getElementById('da-prazo').value.trim(),
+      prioridade: document.getElementById('da-prio').value,
+      status: document.getElementById('da-status').value
+    });
+    closeModal();
+    toast('Ação criada com sucesso ✅');
+    // Re-render dashboard to reflect new action
+    renderDashboard();
+  });
+}
+
+function openAcaoModal(id){
+  var a=id?store.acoes.find(function(x){return x.id===id}):null;
+  var prioOpts=['alta','media','baixa'].map(function(p){return '<option value="'+p+'"'+(a&&a.prioridade===p?' selected':'')+'>'+{alta:'Alta',media:'Média',baixa:'Baixa'}[p]+'</option>'}).join('');
+  var statusOpts=['planejada','em_andamento','concluida','cancelada'].map(function(s){return '<option value="'+s+'"'+(a&&a.status===s?' selected':'')+'>'+{planejada:'Planejada',em_andamento:'Em andamento',concluida:'Concluída',cancelada:'Cancelada'}[s]+'</option>'}).join('');
+  openModal(id?'Editar ação':'Nova ação estratégica',
+    '<div class="gf" style="gap:14px">'+
+    '<div class="form-group full"><label>Nome da ação</label><input id="an" value="'+(a?a.nome:'')+'" placeholder="Ex: Implementar dashboard de controle"></div>'+
+    '<div class="form-group full"><label>Descrição</label><textarea id="ad" placeholder="Descreva o que será feito...">'+(a?a.descricao:'')+'</textarea></div>'+
+    '<div class="form-group full"><label>KPI vinculado</label><select id="ak">'+kpiOpts(a?a.kpi_id:null)+'</select></div>'+
+    '<div class="form-group"><label>Responsável</label><input id="ar" value="'+(a?a.responsavel:'')+'" placeholder="Nome do responsável"></div>'+
+    '<div class="form-group"><label>Prazo</label><input id="az" value="'+(a?a.prazo:'')+'" placeholder="Ex: Jun 2025"></div>'+
+    '<div class="form-group"><label>Prioridade</label><select id="ap">'+prioOpts+'</select></div>'+
+    '<div class="form-group"><label>Status</label><select id="as">'+statusOpts+'</select></div>'+
+    '</div>',
+    '<button class="btn btn-ghost btn-sm" id="mcancel">Cancelar</button><button class="btn btn-primary btn-sm" id="msave">Salvar ação</button>');
+  document.getElementById('mcancel').addEventListener('click',closeModal);
+  document.getElementById('msave').addEventListener('click',function(){
+    var n=document.getElementById('an').value.trim();
+    if(!n){toast('Preencha o nome','danger');return}
+    var kpiSel=+document.getElementById('ak').value;
+    var kpiObj=store.kpis.find(function(k){return k.id===kpiSel});
+    var d={
+      nome:n,
+      descricao:document.getElementById('ad').value.trim(),
+      kpi_id:kpiSel,
+      objetivo_id:kpiObj?kpiObj.objetivo_id:null,
+      responsavel:document.getElementById('ar').value.trim(),
+      prazo:document.getElementById('az').value.trim(),
+      prioridade:document.getElementById('ap').value,
+      status:document.getElementById('as').value
+    };
+    if(id){Object.assign(a,d);toast('Ação atualizada')}
+    else{store.acoes.push(Object.assign({id:store.nextId.acao++},d));toast('Ação criada')}
+    closeModal();renderKpis('acoes');
+  });
+}
+
+function renderPainel(){
+  var mesesCurtos=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  var mesAtual = new Date().getMonth();
+  var anoAtual = new Date().getFullYear();
+  var mesSel = window._painelMes !== undefined ? window._painelMes : mesAtual;
+
+  // Mes selector pills
+  var mesPills = mesesCurtos.map(function(m,i){
+    var temMeta = store.kpis.some(function(k){
+      var mo = store.monthly[k.id]||[];
+      return mo.find(function(x){return x.mes===(i+1) && x.meta>0;});
+    });
+    var isCurrent = i===mesAtual;
+    var isSel = i===mesSel;
+    return '<button class="mes-pill" data-mes="'+i+'" style="'+
+      'padding:8px 14px;border-radius:8px;border:2px solid '+(isSel?'var(--accent)':'var(--border2)')+';'+
+      'background:'+(isSel?'var(--accent)':'transparent')+';'+
+      'color:'+(isSel?'#fff':'var(--text2)')+';'+
+      'font-family:Inter,sans-serif;font-size:13px;font-weight:'+(isSel||isCurrent?'600':'400')+';'+
+      'cursor:pointer;position:relative;transition:all .15s'+
+    '">'+m+(isCurrent?'<span style="position:absolute;top:-4px;right:-4px;width:8px;height:8px;border-radius:50%;background:#10B981;border:2px solid var(--bg2)"></span>':'')+
+    '</button>';
+  }).join('');
+
+  // KPI cards for selected month
+  var kpiCards = store.kpis.map(function(k){
+    var obj = store.objetivos.find(function(o){return o.id===k.objetivo_id;});
+    var p = obj ? store.perspectivas.find(function(x){return x.id===obj.perspectiva;}) : null;
+    var cor = p ? p.cor : 'var(--accent)';
+    var monthly = store.monthly[k.id]||[];
+    var entry = monthly.find(function(x){return x.mes===(mesSel+1);});
+    var meta = entry ? entry.meta : 0;
+    var real = entry ? entry.real : '';
+    var hasMeta = meta > 0;
+    var pct = (hasMeta && real!=='') ? Math.round((+real/meta)*100) : null;
+    if(k.medida==='menor_melhor' && hasMeta && real!=='') pct=Math.round((meta/+real)*100);
+    pct = pct !== null ? Math.min(150,pct) : null;
+    var pctColor = pct===null?'var(--text3)':pct>=100?'var(--ok)':pct>=75?'var(--alert)':'var(--danger)';
+
+    return '<div style="background:var(--bg2);border:1.5px solid '+(real!==''?cor:'var(--border)')+';border-radius:14px;padding:18px 20px;transition:border-color .2s">'+
+      // Header
+      '<div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;gap:12px">'+
+        '<div style="flex:1;min-width:0">'+
+          '<div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px">'+k.nome+'</div>'+
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'+
+            (p?'<span style="background:'+cor+'18;color:'+cor+';padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600">'+p.emoji+' '+p.nome+'</span>':'')+
+            (obj?'<span style="font-size:11px;color:var(--text3)">'+obj.nome+'</span>':'')+
+          '</div>'+
+        '</div>'+
+        // Pct badge
+        (pct!==null?
+          '<div style="text-align:center;flex-shrink:0">'+
+            '<div style="font-size:26px;font-weight:700;line-height:1;color:'+pctColor+'">'+pct+'%</div>'+
+            '<div style="font-size:10px;color:var(--text3);margin-top:2px">atingimento</div>'+
+          '</div>'
+        :'<div style="font-size:11px;color:var(--text3);text-align:right;flex-shrink:0">'+(hasMeta?'Aguardando<br>lançamento':'Sem meta<br>cadastrada')+'</div>')+
+      '</div>'+
+      // Meta ref + input
+      '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">'+
+        '<div style="flex:1;min-width:0">'+
+          '<div style="font-size:11px;color:var(--text3);margin-bottom:6px">'+
+            (hasMeta?'Meta '+mesesCurtos[mesSel]+': <strong style="color:var(--text2)">'+meta+' '+k.unidade+'</strong>'+'&nbsp;·&nbsp;'+k.unidade:'<span style="color:var(--alert)">⚠️ Sem meta para '+mesesCurtos[mesSel]+'</span>')+
+          '</div>'+
+          '<div style="display:flex;align-items:center;gap:10px">'+
+            '<input type="number" class="real-input" data-kid="'+k.id+'" data-mes="'+(mesSel+1)+'" data-meta="'+meta+'" '+
+              'value="'+(real!==''?real:'')+'" '+
+              'placeholder="Lançar realizado '+mesesCurtos[mesSel]+'" '+
+              'style="flex:1;font-size:16px;font-weight:600;padding:10px 14px;border-radius:10px;border:1.5px solid '+(real!==''?cor:'var(--border2)')+';background:var(--bg3);color:var(--text);font-family:Inter,sans-serif;outline:none" '+
+              '>'+
+            '<span style="font-size:13px;color:var(--text3);flex-shrink:0">'+k.unidade+'</span>'+
+          '</div>'+
+        '</div>'+
+        // Progress bar
+        (pct!==null?
+          '<div style="flex-shrink:0;width:60px;text-align:center">'+
+            '<svg width="60" height="60" viewBox="0 0 60 60">'+
+              '<circle cx="30" cy="30" r="24" fill="none" stroke="var(--bg4)" stroke-width="5"/>'+
+              '<circle cx="30" cy="30" r="24" fill="none" stroke="'+pctColor+'" stroke-width="5" '+
+                'stroke-dasharray="'+Math.round(Math.min(100,pct)*1.508)+' 150.8" '+
+                'stroke-linecap="round" transform="rotate(-90 30 30)"/>'+
+            '</svg>'+
+          '</div>'
+        :'')+
+      '</div>'+
+      // Responsavel
+      (k.responsavel?'<div style="font-size:11px;color:var(--text3);margin-top:8px;border-top:1px solid var(--border);padding-top:8px">👤 '+k.responsavel+'</div>':'')+
+    '</div>';
+  }).join('');
+
+  // Summary stats for selected month
+  var filled = store.kpis.filter(function(k){
+    var e=(store.monthly[k.id]||[]).find(function(x){return x.mes===(mesSel+1);});
+    return e&&e.real!==''&&e.real!==undefined&&e.real!==null&&e.real!==0;
+  }).length;
+  var total = store.kpis.length;
+
+  setC(
+    '<div class="page-hd">'+
+      '<div class="page-hd-title">Painel Estratégico</div>'+
+      '<div class="page-hd-sub">Lançamento de realizados — '+anoAtual+'</div>'+
+    '</div>'+
+
+    // Month selector
+    '<div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin-bottom:20px">'+
+      '<div style="font-size:12px;font-weight:600;color:var(--text2);letter-spacing:.04em;text-transform:uppercase;margin-bottom:12px">Selecione o mês para lançamento</div>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">'+mesPills+'</div>'+
+      '<div style="margin-top:14px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">'+
+        '<div style="font-size:13px;color:var(--text2)">'+
+          '<strong style="color:var(--accent)">'+(mesSel===mesAtual?'Mês atual: ':'')+'</strong>'+
+          mesesCurtos[mesSel]+'/'+anoAtual+
+        '</div>'+
+        '<div style="font-size:12px;color:var(--text3)">'+filled+' de '+total+' indicadores lançados</div>'+
+        '<div style="flex:1;min-width:120px;height:4px;background:var(--bg4);border-radius:2px">'+
+          '<div style="height:4px;border-radius:2px;background:var(--ok);width:'+(total?Math.round(filled/total*100):0)+'%;transition:width .5s"></div>'+
+        '</div>'+
+      '</div>'+
+    '</div>'+
+
+    // KPI grid
+    (total===0?
+      '<div style="text-align:center;padding:60px;color:var(--text3)"><div style="font-size:36px">📊</div><div style="margin-top:12px">Nenhum indicador cadastrado.</div></div>'
+    :
+      '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-bottom:80px">'+kpiCards+'</div>'
+    )+
+
+    // Sticky save button
+    '<div style="position:fixed;bottom:0;left:260px;right:0;background:var(--bg2);border-top:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;z-index:50">'+
+      '<div style="font-size:13px;color:var(--text2)">'+filled+' de '+total+' indicadores lançados em <strong>'+mesesCurtos[mesSel]+'</strong></div>'+
+      '<button class="btn btn-primary" id="btn-salvar-realizado" style="padding:11px 32px;font-size:14px;font-weight:600">💾 Salvar realizados</button>'+
+    '</div>'
+  );
+
+  // Bind month pills
+  document.querySelectorAll('.mes-pill').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      window._painelMes = +btn.dataset.mes;
+      renderPainel();
+    });
+  });
+
+  // Focus effect on inputs
+  document.querySelectorAll('.real-input').forEach(function(inp){
+    inp.addEventListener('focus',function(){this.select();});
+  });
+
+  // Save
+  document.getElementById('btn-salvar-realizado').addEventListener('click',function(){
+    var inputs = document.querySelectorAll('.real-input');
+    var btn = document.getElementById('btn-salvar-realizado');
+    btn.disabled=true; btn.textContent='Salvando...';
+    var eid = currentEmpresa ? currentEmpresa.id : '';
+    var promises = [];
+    inputs.forEach(function(inp){
+      if(inp.value==='') return;
+      var kid=+inp.dataset.kid, mes=+inp.dataset.mes;
+      var meta=+inp.dataset.meta||0, real=+inp.value;
+      if(!store.monthly[kid]) store.monthly[kid]=[];
+      var entry=store.monthly[kid].find(function(x){return x.mes===mes;});
+      if(entry){entry.real=real;}else{store.monthly[kid].push({mes:mes,meta:meta,real:real});}
+      // Update pct
+      var k=store.kpis.find(function(x){return x.id===kid;});
+      if(k&&meta>0){
+        var allM=store.monthly[kid].filter(function(x){return x.real>0&&x.meta>0;});
+        if(allM.length){
+          var avgR=allM.reduce(function(a,x){return a+x.real;},0)/allM.length;
+          var avgM=allM.reduce(function(a,x){return a+x.meta;},0)/allM.length;
+          k.pct=k.medida==='menor_melhor'?Math.min(100,Math.round((avgM/avgR)*100)):Math.min(100,Math.round((avgR/avgM)*100));
+        }
+      }
+      if(eid){
+        promises.push(
+          sbDelete('kpi_monthly','kpi_id=eq.'+kid+'&mes=eq.'+mes+'&empresa_id=eq.'+eid)
+          .then(function(){return sbPost('kpi_monthly',{empresa_id:eid,kpi_id:kid,mes:mes,meta:meta,real:real});})
+          .then(function(){var k2=store.kpis.find(function(x){return x.id===kid;});if(k2)return sbPatch('kpis','id=eq.'+kid,{pct:k2.pct});})
+          .catch(function(e){console.warn('save:',e.message);})
+        );
+      }
+    });
+    Promise.all(promises).then(function(){
+      toast('Realizados de '+mesesCurtos[mesSel]+' salvos ✅');
+      btn.disabled=false; btn.textContent='💾 Salvar realizados';
+      renderPainel();
+    });
+  });
+}
+
+
+function renderAcoes(){
+  var prioMap={alta:'b-danger',media:'b-alert',baixa:'b-ok'};
+  var stMap={planejada:'b-accent',em_andamento:'b-alert',concluida:'b-ok',cancelada:'b-danger'};
+  var stLabel={planejada:'Planejada',em_andamento:'Em andamento',concluida:'Concluída',cancelada:'Cancelada'};
+  var prioLabel={alta:'Alta',media:'Média',baixa:'Baixa'};
+
+  var totais={planejada:0,em_andamento:0,concluida:0,cancelada:0};
+  store.acoes.forEach(function(a){if(totais[a.status]!==undefined)totais[a.status]++;});
+
+  var rows=store.acoes.map(function(a){
+    var kpi=store.kpis.find(function(k){return k.id===a.kpi_id});
+    var obj=store.objetivos.find(function(o){return o.id===a.objetivo_id});
+    return '<tr>'+
+      '<td>'+
+        '<div style="font-weight:600;color:var(--text)">'+a.nome+'</div>'+
+        (a.descricao?'<div style="font-size:11px;color:var(--text3);margin-top:2px">'+(a.descricao.length>60?a.descricao.substring(0,58)+'…':a.descricao)+'</div>':'')+
+      '</td>'+
+      '<td>'+(kpi?'<div style="font-size:12px">'+kpi.nome+'</div>':'—')+'</td>'+
+      '<td>'+(obj?pBadge(obj.perspectiva):'—')+'</td>'+
+      '<td><span class="badge '+(prioMap[a.prioridade]||'b-accent')+'">'+prioLabel[a.prioridade]+'</span></td>'+
+      '<td style="color:var(--text2)">'+a.responsavel+'</td>'+
+      '<td style="color:var(--text2)">'+a.prazo+'</td>'+
+      '<td><span class="badge '+(stMap[a.status]||'b-accent')+'">'+stLabel[a.status]+'</span></td>'+
+      '<td>'+
+        '<button class="btn btn-ghost btn-sm eacao2-btn" data-id="'+a.id+'" style="margin-right:4px">Editar</button>'+
+        '<button class="btn btn-danger btn-sm dacao2-btn" data-id="'+a.id+'">Excluir</button>'+
+      '</td>'+
+    '</tr>';
+  }).join('');
+
+  setC(
+    '<div class="page-hd"><div class="page-hd-title">Ações Estratégicas</div><div class="page-hd-sub">Plano de ações vinculadas aos KPIs e objetivos</div></div>'+
+    // Summary cards
+    '<div class="g4" style="margin-bottom:20px">'+
+      '<div class="kpi-card"><div class="kc-accent" style="background:var(--accent)"></div><div class="kc-label">Total de ações</div><div class="kc-val" style="color:var(--accent)">'+store.acoes.length+'</div><div class="kc-sub">cadastradas</div></div>'+
+      '<div class="kpi-card"><div class="kc-accent" style="background:var(--ok)"></div><div class="kc-label">Concluídas</div><div class="kc-val" style="color:var(--ok)">'+totais.concluida+'</div><div class="kc-sub">ações</div></div>'+
+      '<div class="kpi-card"><div class="kc-accent" style="background:var(--alert)"></div><div class="kc-label">Em andamento</div><div class="kc-val" style="color:var(--alert)">'+totais.em_andamento+'</div><div class="kc-sub">ações</div></div>'+
+      '<div class="kpi-card"><div class="kc-accent" style="background:var(--text3)"></div><div class="kc-label">Planejadas</div><div class="kc-val" style="color:var(--text2)">'+totais.planejada+'</div><div class="kc-sub">ações</div></div>'+
+    '</div>'+
+    '<div class="card">'+
+      '<div class="sec-head">'+
+        '<div><div class="sec-title">Plano de ações</div><div class="sec-sub">Ações vinculadas a KPIs e objetivos BSC</div></div>'+
+        '<button class="btn btn-primary btn-sm" id="bnacao2">+ Nova ação</button>'+
+      '</div>'+
+      // Filter pills by status
+      '<div class="filter-row" id="acao-filters">'+
+        '<button class="fpill active" data-sf="all">Todas</button>'+
+        '<button class="fpill" data-sf="planejada">📋 Planejada</button>'+
+        '<button class="fpill" data-sf="em_andamento">⚡ Em andamento</button>'+
+        '<button class="fpill" data-sf="concluida">✅ Concluída</button>'+
+        '<button class="fpill" data-sf="cancelada">❌ Cancelada</button>'+
+      '</div>'+
+      '<div class="tbl-wrap" id="acao-table-wrap">'+
+        '<table id="acao-table"><thead><tr>'+
+          '<th>Ação</th><th>KPI</th><th>Perspectiva</th><th>Prioridade</th><th>Responsável</th><th>Prazo</th><th>Status</th><th>Opções</th>'+
+        '</tr></thead><tbody>'+rows+'</tbody></table>'+
+      '</div>'+
+    '</div>'
+  );
+
+  document.getElementById('bnacao2').addEventListener('click',function(){openAcaoModal()});
+  document.querySelectorAll('.eacao2-btn').forEach(function(b){b.addEventListener('click',function(){openAcaoModal(+b.dataset.id)})});
+  document.querySelectorAll('.dacao2-btn').forEach(function(b){b.addEventListener('click',function(){
+    if(!confirm('Excluir ação?'))return;
+    store.acoes=store.acoes.filter(function(a){return a.id!==+b.dataset.id});
+    toast('Excluída','alert');renderAcoes();
+  })});
+
+  // Status filter
+  document.querySelectorAll('[data-sf]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      document.querySelectorAll('[data-sf]').forEach(function(b){b.classList.remove('active')});
+      btn.classList.add('active');
+      var f=btn.dataset.sf;
+      document.querySelectorAll('#acao-table tbody tr').forEach(function(row){
+        var st=store.acoes.find(function(a){return a.nome===row.cells[0].querySelector('div').textContent.trim()});
+        if(!st){row.style.display='';return;}
+        row.style.display=(f==='all'||st.status===f)?'':'none';
+      });
+    });
+  });
+}
+
+// ══════════════════════════════════
+// SUPER ADMIN — GESTÃO DE EMPRESAS
+// ══════════════════════════════════
+function renderSuperAdmin(){
+  // Override topbar
+  document.getElementById('page-title').textContent = 'Gestão de Empresas';
+  document.getElementById('topbar-actions').innerHTML = '';
+
+  // Hide normal sidebar items, show super admin mode
+  document.querySelectorAll('.sb-item,.sb-group-header').forEach(function(el){el.style.display='none'});
+  var sbSuper=document.getElementById('sb-super-menu');
+  if(!sbSuper){
+    var sec=document.createElement('div');
+    sec.id='sb-super-menu';
+    sec.style.cssText='padding:16px 8px';
+    sec.innerHTML=
+      '<div style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#475569;padding:0 8px;margin-bottom:8px">Super Admin</div>'+
+      '<div class="sb-item active" id="sa-nav-empresas" style="display:flex!important"><span class="sb-icon">🏢</span><span class="sb-item-txt">Empresas</span></div>'+
+      '<div class="sb-item" id="sa-nav-planos" style="display:flex!important"><span class="sb-icon">📋</span><span class="sb-item-txt">Planos</span></div>';
+    document.querySelector('.sidebar').insertBefore(sec, document.querySelector('.sb-section'));
+    document.getElementById('sa-nav-empresas').addEventListener('click',function(){
+      document.querySelectorAll('#sb-super-menu .sb-item').forEach(function(x){x.classList.remove('active')});
+      this.classList.add('active');
+      renderSuperEmpresasList();
+    });
+    document.getElementById('sa-nav-planos').addEventListener('click',function(){
+      document.querySelectorAll('#sb-super-menu .sb-item').forEach(function(x){x.classList.remove('active')});
+      this.classList.add('active');
+      renderSuperPlanos();
+    });
+  }
+  renderSuperEmpresasList();
+}
+
+function renderSuperEmpresasList(){
+  document.getElementById('page-title').textContent='Gestão de Empresas';
+  var planoColor={Free:'b-accent',Pro:'b-ok',Enterprise:'b-alert'};
+  var cards=allEmpresas.map(function(emp){
+    var usrCount=emp.dados.usuarios.length;
+    var objCount=emp.dados.objetivos.length;
+    var kpiCount=emp.dados.kpis.length;
+    return '<div class="card" style="margin-bottom:12px">'+
+      '<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">'+
+        '<div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#3D2B6B,#6B3FA0);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">🏢</div>'+
+        '<div style="flex:1;min-width:0">'+
+          '<div style="font-size:15px;font-weight:700;color:var(--text)">'+emp.nome+'</div>'+
+          '<div style="font-size:12px;color:var(--text3);margin-top:2px">'+
+            'CNPJ: '+emp.cnpj+' &nbsp;·&nbsp; Criada: '+emp.criada+
+          '</div>'+
+          '<div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">'+
+            '<span class="badge '+(planoColor[emp.plano]||'b-accent')+'">'+emp.plano+'</span>'+
+            (emp.ativo?'<span class="badge b-ok">● Ativo</span>':'<span class="badge b-danger">● Inativo</span>')+
+            '<span class="badge b-accent">👥 '+usrCount+' usuário'+(usrCount!==1?'s':'')+'</span>'+
+            '<span class="badge b-accent">🎯 '+objCount+' obj</span>'+
+            '<span class="badge b-accent">📊 '+kpiCount+' KPIs</span>'+
+          '</div>'+
+        '</div>'+
+        '<div style="display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap">'+
+          '<button class="btn btn-ghost btn-sm sa-edit-btn" data-eid="'+emp.id+'">Editar</button>'+
+          '<button class="btn btn-ghost btn-sm sa-users-btn" data-eid="'+emp.id+'">👥 Usuários</button>'+
+          '<button class="btn '+(emp.ativo?'btn-success':'btn-danger')+' btn-sm sa-toggle-btn" data-eid="'+emp.id+'">'+
+            (emp.ativo?'Ativo':'Inativo')+
+          '</button>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }).join('')||'<div style="text-align:center;padding:48px;color:var(--text3)">Nenhuma empresa cadastrada.</div>';
+
+  // Summary
+  var total=allEmpresas.length;
+  var ativas=allEmpresas.filter(function(e){return e.ativo}).length;
+  var summ='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px">'+
+    '<div class="kpi-card"><div class="kc-accent" style="background:var(--accent)"></div><div class="kc-label">Total empresas</div><div class="kc-val" style="color:var(--accent)">'+total+'</div></div>'+
+    '<div class="kpi-card"><div class="kc-accent" style="background:var(--ok)"></div><div class="kc-label">Ativas</div><div class="kc-val" style="color:var(--ok)">'+ativas+'</div></div>'+
+    '<div class="kpi-card"><div class="kc-accent" style="background:var(--alert)"></div><div class="kc-label">Inativas</div><div class="kc-val" style="color:var(--alert)">'+(total-ativas)+'</div></div>'+
+    '<div class="kpi-card"><div class="kc-accent" style="background:var(--fin)"></div><div class="kc-label">Total usuários</div><div class="kc-val" style="color:var(--fin)">'+allEmpresas.reduce(function(a,e){return a+e.dados.usuarios.length},0)+'</div></div>'+
+  '</div>';
+
+  setC(
+    '<div class="page-hd"><div class="page-hd-title">Empresas cadastradas</div><div class="page-hd-sub">Gerencie todas as empresas da plataforma PerformGrid</div></div>'+
+    summ+
+    '<div style="display:flex;justify-content:flex-end;margin-bottom:16px">'+
+      '<button class="btn btn-primary btn-sm" id="sa-nova-empresa">+ Nova empresa</button>'+
+    '</div>'+
+    cards
+  );
+
+  document.getElementById('sa-nova-empresa').addEventListener('click',function(){openEmpresaModal()});
+  document.querySelectorAll('.sa-edit-btn').forEach(function(b){b.addEventListener('click',function(){openEmpresaModal(b.dataset.eid)})});
+  document.querySelectorAll('.sa-toggle-btn').forEach(function(b){b.addEventListener('click',async function(){
+    var emp=allEmpresas.find(function(e){return e.id===b.dataset.eid});
+    if(!emp) return;
+    var novoStatus=!emp.ativo;
+    b.disabled=true; b.textContent='Salvando...';
+    try{
+      await sbPatch('empresas','id=eq.'+emp.id,{ativo:novoStatus});
+      emp.ativo=novoStatus;
+      toast(novoStatus?'Empresa ativada ✅':'Empresa inativada', novoStatus?'ok':'alert');
+      renderSuperEmpresasList();
+    }catch(e){
+      toast('Erro: '+e.message,'danger');
+      b.disabled=false;
+      b.textContent=emp.ativo?'Ativo':'Inativo';
+    }
+  })});
+  document.querySelectorAll('.sa-users-btn').forEach(function(b){b.addEventListener('click',function(){renderSuperEmpresaUsers(b.dataset.eid)})});
+}
+
+function openEmpresaModal(eid){
+  var emp=eid?allEmpresas.find(function(e){return e.id===eid}):null;
+  var planoOpts=['Free','Pro','Enterprise'].map(function(p){
+    return '<option value="'+p+'"'+(emp&&emp.plano===p?' selected':'')+'>'+p+'</option>';
+  }).join('');
+
+  var bodyHTML=
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">'+
+    '<div class="form-group full"><label>Nome da empresa</label><input id="ea-nome" value="'+(emp?emp.nome:'')+'" placeholder="Ex: Acme Ltda"></div>'+
+    '<div class="form-group"><label>CNPJ</label><input id="ea-cnpj" value="'+(emp?emp.cnpj||'':'')+'" placeholder="00.000.000/0001-00"></div>'+
+    '<div class="form-group"><label>Plano</label><select id="ea-plano">'+planoOpts+'</select></div>'+
+    (!eid?
+      '<div class="form-group full" style="background:var(--bg3);border-radius:8px;padding:14px;border:1px solid var(--border);grid-column:1/-1">'+
+        '<div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:12px">👤 Administrador inicial</div>'+
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+
+          '<div class="form-group"><label>Nome</label><input id="ea-adm-nome" placeholder="Nome do admin"></div>'+
+          '<div class="form-group"><label>Login</label><input id="ea-adm-login" placeholder="login único"></div>'+
+          '<div class="form-group"><label>Senha</label><input id="ea-adm-senha" type="password" placeholder="Mínimo 4 caracteres"></div>'+
+        '</div>'+
+      '</div>'
+    :
+      '<div class="form-group"><label>Status</label><select id="ea-ativo"><option value="1"'+(emp&&emp.ativo?' selected':'')+'>Ativo</option><option value="0"'+(emp&&!emp.ativo?' selected':'')+'>Inativo</option></select></div>'
+    )+
+    '</div>';
+
+  // Build custom modal overlay (bypasses openModal helper)
+  var overlay = document.createElement('div');
+  overlay.id = 'empresa-modal-overlay';
+  overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);z-index:9000;display:flex;align-items:center;justify-content:center';
+  overlay.innerHTML=
+    '<div style="background:var(--bg2);border:1px solid var(--border2);border-radius:16px;width:580px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,0.3)">'+
+      '<div style="padding:20px 24px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">'+
+        '<div style="font-size:15px;font-weight:600;color:var(--text)">'+(eid?'Editar empresa':'Nova empresa')+'</div>'+
+        '<button id="emp-modal-close" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text3);padding:2px 6px">×</button>'+
+      '</div>'+
+      '<div style="padding:20px 24px;max-height:55vh;overflow-y:auto">'+bodyHTML+'</div>'+
+      '<div style="padding:14px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px">'+
+        '<button id="emp-modal-cancel" class="btn btn-ghost btn-sm">Cancelar</button>'+
+        '<button id="emp-modal-save" class="btn btn-primary btn-sm">Salvar empresa</button>'+
+      '</div>'+
+    '</div>';
+
+  document.body.appendChild(overlay);
+
+  function closeEmpModal(){ var o=document.getElementById('empresa-modal-overlay'); if(o) o.remove(); }
+  document.getElementById('emp-modal-close').addEventListener('click', closeEmpModal);
+  document.getElementById('emp-modal-cancel').addEventListener('click', closeEmpModal);
+  overlay.addEventListener('click', function(e){ if(e.target===overlay) closeEmpModal(); });
+
+  document.getElementById('emp-modal-save').addEventListener('click', async function(){
+    var nome = document.getElementById('ea-nome').value.trim();
+    if(!nome){ toast('Preencha o nome da empresa','danger'); return; }
+    var btn = document.getElementById('emp-modal-save');
+    btn.disabled=true; btn.textContent='Salvando...';
+    try{
+      if(eid){
+        var upd={nome:nome, cnpj:document.getElementById('ea-cnpj').value.trim(), plano:document.getElementById('ea-plano').value, ativo:document.getElementById('ea-ativo').value==='1'};
+        await sbPatch('empresas','id=eq.'+eid, upd);
+        emp.nome=upd.nome; emp.cnpj=upd.cnpj; emp.plano=upd.plano; emp.ativo=upd.ativo;
+        toast('Empresa atualizada ✅');
+      } else {
+        var admNome  = document.getElementById('ea-adm-nome').value.trim();
+        var admLogin = document.getElementById('ea-adm-login').value.trim();
+        var admSenha = document.getElementById('ea-adm-senha').value.trim();
+        if(!admLogin||!admSenha){ toast('Preencha login e senha do administrador','danger'); btn.disabled=false; btn.textContent='Salvar empresa'; return; }
+        var newId = 'emp'+Date.now();
+        var criada = new Date().toLocaleDateString('pt-BR',{month:'short',year:'numeric'});
+        await sbPost('empresas',{id:newId, nome:nome, cnpj:document.getElementById('ea-cnpj').value.trim(), plano:document.getElementById('ea-plano').value, ativo:true, criada:criada});
+        var init = admNome ? admNome.split(' ').map(function(x){return x[0]}).join('').toUpperCase().slice(0,2) : 'AD';
+        await sbPost('usuarios',{empresa_id:newId, nome:admNome||'Administrador', login:admLogin, senha:admSenha, role:'Administrador', ativo:true, avatar:init});
+        var persps=[
+          {id:'fin',empresa_id:newId,nome:'Financeira',emoji:'💰',cor:'#1E3A8A',descricao:'Como parecemos para os acionistas?',peso:30},
+          {id:'cli',empresa_id:newId,nome:'Clientes',emoji:'🤝',cor:'#2563EB',descricao:'Como os clientes nos veem?',peso:25},
+          {id:'pro',empresa_id:newId,nome:'Processos Internos',emoji:'⚙️',cor:'#3B82F6',descricao:'Em que devemos nos destacar?',peso:25},
+          {id:'apr',empresa_id:newId,nome:'Aprendizado',emoji:'📚',cor:'#1D4ED8',descricao:'Como podemos melhorar continuamente?',peso:20},
+        ];
+        for(var i=0;i<persps.length;i++) await sbPost('perspectivas', persps[i]);
+        var dados=getDefaultDados(newId);
+        dados.perspectivas=persps.map(function(p){return Object.assign({},p)});
+        dados.usuarios=[{id:1,nome:admNome||'Administrador',login:admLogin,senha:admSenha,role:'Administrador',ativo:true,avatar:init}];
+        allEmpresas.push({id:newId,nome:nome,cnpj:document.getElementById('ea-cnpj').value.trim(),plano:document.getElementById('ea-plano').value,ativo:true,criada:criada,dados:dados});
+        toast('Empresa criada com sucesso ✅');
+      }
+      closeEmpModal();
+      renderSuperEmpresasList();
+    } catch(e){
+      toast('Erro: '+e.message,'danger');
+      btn.disabled=false; btn.textContent='Salvar empresa';
+    }
+  });
+}
+
+function renderSuperEmpresaUsers(eid){
+  var emp=allEmpresas.find(function(e){return e.id===eid});
+  if(!emp) return;
+  document.getElementById('page-title').textContent='Usuários — '+emp.nome;
+
+  var rows=emp.dados.usuarios.map(function(u){
+    return '<div class="card" style="margin-bottom:10px">'+
+      '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">'+
+        '<div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#3D2B6B,#6B3FA0);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0">'+u.avatar+'</div>'+
+        '<div style="flex:1;min-width:0">'+
+          '<div style="font-size:14px;font-weight:600;color:var(--text)">'+u.nome+'</div>'+
+          '<div style="font-size:12px;color:var(--text3);margin-top:2px">Login: <strong>'+u.login+'</strong></div>'+
+          '<div style="display:flex;gap:6px;margin-top:6px">'+
+            '<span class="badge b-accent">'+u.role+'</span>'+
+            (u.ativo?'<span class="badge b-ok">● Ativo</span>':'<span class="badge b-danger">● Inativo</span>')+
+          '</div>'+
+        '</div>'+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0">'+
+          '<button class="btn btn-ghost btn-sm sa-edit-usr" data-eid="'+eid+'" data-uid="'+u.id+'">✏️ Editar</button>'+
+          '<button class="btn btn-ghost btn-sm sa-pwd-usr" data-eid="'+eid+'" data-uid="'+u.id+'" data-login="'+u.login+'">🔑 Senha</button>'+
+          '<button class="btn '+(u.ativo?'btn-success':'btn-danger')+' btn-sm sa-toggle-usr" data-eid="'+eid+'" data-uid="'+u.id+'">'+
+            (u.ativo?'Ativo':'Inativo')+
+          '</button>'+
+          '<button class="btn btn-danger btn-sm sa-del-usr" data-eid="'+eid+'" data-uid="'+u.id+'">🗑️</button>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+
+  setC(
+    '<div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">'+
+      '<button class="btn btn-ghost btn-sm" id="sa-back-btn">← Voltar</button>'+
+      '<div><div class="sec-title">Usuários — '+emp.nome+'</div><div class="sec-sub">'+emp.dados.usuarios.length+' usuário(s)</div></div>'+
+      '<button class="btn btn-primary btn-sm" id="sa-add-usr-btn" style="margin-left:auto">+ Novo usuário</button>'+
+    '</div>'+
+    rows
+  );
+
+  document.getElementById('sa-back-btn').addEventListener('click',renderSuperEmpresasList);
+  document.getElementById('sa-add-usr-btn').addEventListener('click',function(){openSaUsrModal(eid)});
+
+  // Editar usuário
+  document.querySelectorAll('.sa-edit-usr').forEach(function(b){
+    b.addEventListener('click',function(){openSaUsrEditModal(eid,+b.dataset.uid)});
+  });
+
+  // Trocar senha
+  document.querySelectorAll('.sa-pwd-usr').forEach(function(b){
+    b.addEventListener('click',function(){openSaPwdModal(eid,+b.dataset.uid,b.dataset.login)});
+  });
+
+  // Ativar/Inativar
+  document.querySelectorAll('.sa-toggle-usr').forEach(function(b){
+    b.addEventListener('click',async function(){
+      var u=emp.dados.usuarios.find(function(x){return x.id===+b.dataset.uid});
+      if(!u) return;
+      var novo=!u.ativo;
+      b.disabled=true; b.textContent='...';
+      try{
+        await sbPatch('usuarios','id=eq.'+u.id,{ativo:novo});
+        u.ativo=novo;
+        toast(novo?'Usuário ativado ✅':'Usuário inativado','alert');
+        renderSuperEmpresaUsers(eid);
+      }catch(e){toast('Erro: '+e.message,'danger');b.disabled=false;}
+    });
+  });
+
+  // Excluir
+  document.querySelectorAll('.sa-del-usr').forEach(function(b){
+    b.addEventListener('click',async function(){
+      if(emp.dados.usuarios.length<=1){toast('Deve ter pelo menos 1 usuário','danger');return;}
+      if(!confirm('Excluir este usuário permanentemente?')) return;
+      try{
+        await sbDelete('usuarios','id=eq.'+b.dataset.uid);
+        emp.dados.usuarios=emp.dados.usuarios.filter(function(u){return u.id!==+b.dataset.uid});
+        toast('Usuário excluído','alert');
+        renderSuperEmpresaUsers(eid);
+      }catch(e){toast('Erro: '+e.message,'danger');}
+    });
+  });
+}
+
+function openSaUsrEditModal(eid,uid){
+  var emp=allEmpresas.find(function(e){return e.id===eid});
+  var u=emp.dados.usuarios.find(function(x){return x.id===uid});
+  if(!u) return;
+  var roles=['Administrador','Gestor','Analista','Visualizador'];
+  var rOpts=roles.map(function(r){return '<option'+(u.role===r?' selected':'')+'>'+r+'</option>'}).join('');
+  openModal('Editar usuário — '+u.nome,
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">'+
+      '<div class="form-group"><label>Nome completo</label><input id="se-nome" value="'+u.nome+'"></div>'+
+      '<div class="form-group"><label>Login</label><input id="se-login" value="'+u.login+'"></div>'+
+      '<div class="form-group"><label>Perfil</label><select id="se-role">'+rOpts+'</select></div>'+
+      '<div class="form-group"><label>Status</label><select id="se-ativo"><option value="1"'+(u.ativo?' selected':'')+'>Ativo</option><option value="0"'+(!u.ativo?' selected':'')+'>Inativo</option></select></div>'+
+    '</div>',
+    '<button class="btn btn-ghost btn-sm" id="mcancel">Cancelar</button><button class="btn btn-primary btn-sm" id="msave">Salvar</button>'
+  );
+  document.getElementById('mcancel').addEventListener('click',closeModal);
+  document.getElementById('msave').addEventListener('click',async function(){
+    var nome=document.getElementById('se-nome').value.trim();
+    var login=document.getElementById('se-login').value.trim();
+    if(!nome||!login){toast('Preencha nome e login','danger');return;}
+    var btn=document.getElementById('msave');
+    btn.disabled=true;btn.textContent='Salvando...';
+    try{
+      var upd={nome:nome,login:login,role:document.getElementById('se-role').value,ativo:document.getElementById('se-ativo').value==='1'};
+      await sbPatch('usuarios','id=eq.'+uid,upd);
+      Object.assign(u,upd);
+      var init=nome.split(' ').map(function(x){return x[0]}).join('').toUpperCase().slice(0,2);
+      u.avatar=init;
+      await sbPatch('usuarios','id=eq.'+uid,{avatar:init});
+      toast('Usuário atualizado ✅');
+      closeModal();
+      renderSuperEmpresaUsers(eid);
+    }catch(e){toast('Erro: '+e.message,'danger');btn.disabled=false;btn.textContent='Salvar';}
+  });
+}
+
+function openSaPwdModal(eid,uid,login){
+  openModal('Trocar senha — '+login,
+    '<div style="display:flex;flex-direction:column;gap:14px">'+
+      '<div class="form-group"><label>Nova senha</label><input id="sp-nova" type="password" placeholder="Mínimo 4 caracteres"></div>'+
+      '<div class="form-group"><label>Confirmar nova senha</label><input id="sp-conf" type="password" placeholder="Repita a senha"></div>'+
+    '</div>',
+    '<button class="btn btn-ghost btn-sm" id="mcancel">Cancelar</button><button class="btn btn-primary btn-sm" id="msave">Alterar senha</button>'
+  );
+  document.getElementById('mcancel').addEventListener('click',closeModal);
+  document.getElementById('msave').addEventListener('click',async function(){
+    var nova=document.getElementById('sp-nova').value.trim();
+    var conf=document.getElementById('sp-conf').value.trim();
+    if(nova.length<4){toast('Mínimo 4 caracteres','danger');return;}
+    if(nova!==conf){toast('Senhas não coincidem','danger');return;}
+    var btn=document.getElementById('msave');
+    btn.disabled=true;btn.textContent='Salvando...';
+    try{
+      await sbPatch('usuarios','id=eq.'+uid,{senha:nova});
+      var emp=allEmpresas.find(function(e){return e.id===eid});
+      var u=emp&&emp.dados.usuarios.find(function(x){return x.id===uid});
+      if(u) u.senha=nova;
+      toast('Senha alterada com sucesso ✅');
+      closeModal();
+    }catch(e){toast('Erro: '+e.message,'danger');btn.disabled=false;btn.textContent='Alterar senha';}
+  });
+}
+
+function openSaUsrModal(eid){
+  var emp=allEmpresas.find(function(e){return e.id===eid});
+  var roles=['Administrador','Gestor','Analista','Visualizador'];
+  openModal('Novo usuário — '+emp.nome,
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">'+
+      '<div class="form-group"><label>Nome completo</label><input id="su-nome" placeholder="Nome"></div>'+
+      '<div class="form-group"><label>Login</label><input id="su-login" placeholder="login único"></div>'+
+      '<div class="form-group"><label>Senha</label><input id="su-senha" type="password" placeholder="Mínimo 4 caracteres"></div>'+
+      '<div class="form-group"><label>Perfil</label><select id="su-role">'+roles.map(function(r){return '<option>'+r+'</option>'}).join('')+'</select></div>'+
+    '</div>',
+    '<button class="btn btn-ghost btn-sm" id="mcancel">Cancelar</button><button class="btn btn-primary btn-sm" id="msave">Criar usuário</button>'
+  );
+  document.getElementById('mcancel').addEventListener('click',closeModal);
+  document.getElementById('msave').addEventListener('click',async function(){
+    var n=document.getElementById('su-nome').value.trim();
+    var l=document.getElementById('su-login').value.trim();
+    var s=document.getElementById('su-senha').value.trim();
+    if(!n||!l||!s){toast('Preencha todos os campos','danger');return;}
+    if(s.length<4){toast('Senha mínimo 4 caracteres','danger');return;}
+    var btn=document.getElementById('msave');
+    btn.disabled=true;btn.textContent='Criando...';
+    try{
+      // Check if login already exists
+      var existing=await sbGet('usuarios','login=eq.'+encodeURIComponent(l)+'&select=id');
+      if(existing&&existing.length>0){toast('Este login já existe','danger');btn.disabled=false;btn.textContent='Criar usuário';return;}
+      var init=n.split(' ').map(function(x){return x[0]}).join('').toUpperCase().slice(0,2);
+      var res=await sbPost('usuarios',{empresa_id:eid,nome:n,login:l,senha:s,role:document.getElementById('su-role').value,ativo:true,avatar:init});
+      var newId=res&&res[0]?res[0].id:Date.now();
+      emp.dados.usuarios.push({id:newId,nome:n,login:l,senha:s,role:document.getElementById('su-role').value,ativo:true,avatar:init});
+      toast('Usuário criado ✅');
+      closeModal();
+      renderSuperEmpresaUsers(eid);
+    }catch(e){toast('Erro: '+e.message,'danger');btn.disabled=false;btn.textContent='Criar usuário';}
+  });
+}
+
+function renderSuperPlanos(){
+  document.getElementById('page-title').textContent='Planos';
+  setC(
+    '<div class="page-hd"><div class="page-hd-title">Planos disponíveis</div><div class="page-hd-sub">Referência dos planos da plataforma</div></div>'+
+    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:800px">'+
+    [
+      {nome:'Free',cor:'#6B7FD4',desc:'Acesso básico para teste',itens:['1 empresa','Até 3 usuários','5 objetivos','Sem suporte']},
+      {nome:'Pro',cor:'#10B981',desc:'Para empresas em crescimento',itens:['1 empresa','Usuários ilimitados','Objetivos ilimitados','Suporte por e-mail']},
+      {nome:'Enterprise',cor:'#E8611A',desc:'Para grandes organizações',itens:['Múltiplas empresas','Usuários ilimitados','KPIs ilimitados','Suporte dedicado']}
+    ].map(function(p){
+      var cnt=allEmpresas.filter(function(e){return e.plano===p.nome&&e.ativo}).length;
+      return '<div class="card" style="border-top:3px solid '+p.cor+'">'+
+        '<div style="font-size:16px;font-weight:700;color:'+p.cor+';margin-bottom:4px">'+p.nome+'</div>'+
+        '<div style="font-size:12px;color:var(--text3);margin-bottom:14px">'+p.desc+'</div>'+
+        p.itens.map(function(i){return '<div style="font-size:12px;color:var(--text2);padding:4px 0;border-bottom:1px solid var(--border)">✓ '+i+'</div>'}).join('')+
+        '<div style="margin-top:14px;font-size:13px;font-weight:600;color:'+p.cor+'">'+cnt+' empresa'+(cnt!==1?'s':'')+' ativa'+(cnt!==1?'s':'')+' neste plano</div>'+
+      '</div>';
+    }).join('')+
+    '</div>'
+  );
+}
+
+// ══════════════════════════════════
+// METAS MENSAIS CONFIG
+// ══════════════════════════════════
+function renderMetasConfig(){
+  var mesesCurtos=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  var mesAtual=new Date().getMonth();
+  var anoAtual=new Date().getFullYear();
+
+  // Filter by perspectiva
+  var filtroP=window._metaFiltro||'all';
+
+  var filtros='<div class="filter-row" style="margin-bottom:20px">'+
+    '<button class="fpill'+(filtroP==='all'?' active':'')+'" data-mf="all">Todos</button>'+
+    store.perspectivas.map(function(p){
+      return '<button class="fpill'+(filtroP===p.id?' active':'')+'" data-mf="'+p.id+'">'+p.emoji+' '+p.nome+'</button>';
+    }).join('')+
+  '</div>';
+
+  var sections=store.perspectivas.filter(function(p){return filtroP==='all'||p.id===filtroP;}).map(function(p){
+    var objs=store.objetivos.filter(function(o){return o.perspectiva===p.id;});
+    if(!objs.length) return '';
+
+    var objBlocks=objs.map(function(o){
+      var kpis=getKpis(o.id);
+      if(!kpis.length) return '';
+
+      var kpiTables=kpis.map(function(k){
+        var monthly=store.monthly[k.id]||[];
+        var inputs=mesesCurtos.map(function(m,i){
+          var entry=monthly.find(function(x){return x.mes===(i+1);});
+          var val=entry?entry.meta:'';
+          var isNow=i===mesAtual;
+          return '<div class="form-group">'+
+            '<label style="color:'+(isNow?'var(--accent)':'var(--text2)')+';font-weight:'+(isNow?'700':'500')+'">'+m+(isNow?' ●':'')+'</label>'+
+            '<input type="number" class="meta-input" data-kid="'+k.id+'" data-mes="'+(i+1)+'" value="'+val+'" placeholder="0" style="text-align:center;border-color:'+(isNow?'var(--accent)':'var(--border2)')+'">'+
+          '</div>';
+        }).join('');
+        return '<div style="background:var(--bg3);border-radius:10px;padding:14px 16px;margin-bottom:10px">'+
+          '<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">'+
+            '<div style="font-size:13px;font-weight:600;color:var(--text)">'+k.nome+'</div>'+
+            '<div style="font-size:11px;color:var(--text3)">'+k.unidade+(k.responsavel?' · 👤 '+k.responsavel:'')+'</div>'+
+            (k.medida==='menor_melhor'?
+              '<span style="background:rgba(239,68,68,0.1);color:#DC2626;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600">📉 Menor melhor</span>':
+              '<span style="background:rgba(16,185,129,0.1);color:#059669;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600">📈 Maior melhor</span>')+
+          '</div>'+
+          '<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px">'+inputs+'</div>'+
+        '</div>';
+      }).join('');
+
+      return kpiTables?
+        '<div style="margin-bottom:12px;padding:14px;background:var(--bg2);border-radius:10px;border-left:3px solid '+p.cor+'">'+
+          '<div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em">🎯 '+o.nome+'</div>'+
+          kpiTables+
+        '</div>':'';
+    }).join('');
+
+    return objBlocks?
+      '<div class="card" style="margin-bottom:16px">'+
+        '<div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">'+
+          '<div style="width:4px;height:28px;border-radius:2px;background:'+p.cor+'"></div>'+
+          '<div style="font-size:15px;font-weight:700;color:'+p.cor+'">'+p.emoji+' '+p.nome+'</div>'+
+        '</div>'+
+        objBlocks+
+      '</div>':'';
+  }).join('');
+
+  setC(
+    '<div class="page-hd"><div class="page-hd-title">Metas Mensais — '+anoAtual+'</div>'+
+    '<div class="page-hd-sub">Defina a meta de cada indicador mês a mês. O usuário lançará o realizado no Painel Estratégico.</div></div>'+
+    filtros+
+    (store.kpis.length===0?
+      '<div style="text-align:center;padding:60px;color:var(--text3)"><div style="font-size:36px">📊</div><div style="margin-top:12px">Cadastre indicadores primeiro em Configurações → Indicadores</div></div>'
+    : sections)+
+    '<div style="position:sticky;bottom:0;background:var(--bg);padding:14px 0;border-top:1px solid var(--border);margin-top:8px;display:flex;justify-content:flex-end">'+
+      '<button class="btn btn-primary" id="btn-salvar-metas" style="padding:11px 32px;font-size:14px;font-weight:600">💾 Salvar metas</button>'+
+    '</div>'
+  );
+
+  // Bind filters
+  document.querySelectorAll('[data-mf]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      window._metaFiltro=btn.dataset.mf;
+      renderMetasConfig();
+    });
+  });
+
+  // Save metas
+  document.getElementById('btn-salvar-metas').addEventListener('click',function(){
+    var inputs=document.querySelectorAll('.meta-input');
+    var btn=document.getElementById('btn-salvar-metas');
+    btn.disabled=true; btn.textContent='Salvando...';
+    var eid=currentEmpresa?currentEmpresa.id:'';
+    var promises=[];
+    inputs.forEach(function(inp){
+      var kid=+inp.dataset.kid;
+      var mes=+inp.dataset.mes;
+      var meta=inp.value!==''?+inp.value:null;
+      if(meta===null) return;
+      if(!store.monthly[kid]) store.monthly[kid]=[];
+      var entry=store.monthly[kid].find(function(x){return x.mes===mes;});
+      if(entry){entry.meta=meta;}
+      else{store.monthly[kid].push({mes:mes,meta:meta,real:0});}
+      if(eid){
+        promises.push(
+          sbDelete('kpi_monthly','kpi_id=eq.'+kid+'&mes=eq.'+mes+'&empresa_id=eq.'+eid)
+          .then(function(){
+            var e2=store.monthly[kid].find(function(x){return x.mes===mes;});
+            return sbPost('kpi_monthly',{empresa_id:eid,kpi_id:kid,mes:mes,meta:meta,real:e2?e2.real:0});
+          }).catch(function(e){console.warn('meta save:',e.message);})
+        );
+      }
+    });
+    Promise.all(promises).then(function(){
+      toast('Metas salvas ✅');
+      btn.disabled=false; btn.textContent='💾 Salvar metas';
+    }).catch(function(){
+      toast('Salvas localmente','alert');
+      btn.disabled=false; btn.textContent='💾 Salvar metas';
+    });
+  });
+}
+
+// ══════════════════════════════════
+// PERSPECTIVAS CONFIG
+// ══════════════════════════════════
+function renderPerspConfig(){
+  var tp=totalPesos();
+  var wperf=weightedPerformance();
+  var pesoAlert=tp!==100?'<div style="background:rgba(245,158,11,0.12);color:#D97706;border-radius:8px;padding:10px 14px;font-size:13px;display:flex;align-items:center;gap:8px;margin-bottom:18px">⚠️ A soma dos pesos é <strong>'+tp+'%</strong> — ajuste para totalizar exatamente 100%.</div>':'';
+  var pesoOk=tp===100?'<div style="background:rgba(16,185,129,0.1);color:#059669;border-radius:8px;padding:10px 14px;font-size:13px;display:flex;align-items:center;gap:8px;margin-bottom:18px">✅ Pesos distribuídos corretamente — total: 100%</div>':'';
+
+  var cards=store.perspectivas.map(function(p){
+    var cnt=store.objetivos.filter(function(o){return o.perspectiva===p.id}).length;
+    var pct=perspPct(p.id);
+    var contrib=tp>0?Math.round(pct*(p.peso||0)/100):0;
+    return '<div class="card" style="border-top:3px solid '+p.cor+'">'+
+      '<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">'+
+        '<div style="width:40px;height:40px;border-radius:10px;background:'+p.cor+'18;display:flex;align-items:center;justify-content:center;font-size:20px">'+p.emoji+'</div>'+
+        '<div style="flex:1">'+
+          '<div style="font-size:14px;font-weight:600">'+p.nome+'</div>'+
+          '<div style="font-size:12px;color:var(--text3);margin-top:2px">'+cnt+' objetivo'+(cnt!==1?'s':'')+'</div>'+
+        '</div>'+
+        '<button class="btn btn-ghost btn-sm epersp-btn" data-id="'+p.id+'">Editar</button>'+
+      '</div>'+
+      '<div style="font-size:13px;color:var(--text2);margin-bottom:14px">'+p.descricao+'</div>'+
+      '<div style="background:var(--bg3);border-radius:10px;padding:12px 14px">'+
+        '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">'+
+          '<span style="font-size:11px;color:var(--text3);font-weight:600;letter-spacing:.04em;text-transform:uppercase">Peso na performance</span>'+
+          '<span style="font-size:18px;font-weight:700;color:'+p.cor+'">'+(p.peso||0)+'%</span>'+
+        '</div>'+
+        '<div style="height:6px;background:var(--bg4);border-radius:3px;overflow:hidden">'+
+          '<div style="height:6px;background:'+p.cor+';border-radius:3px;width:'+(p.peso||0)+'%;transition:width .5s"></div>'+
+        '</div>'+
+        '<div style="display:flex;justify-content:space-between;margin-top:10px;font-size:12px">'+
+          '<span style="color:var(--text3)">Performance: <strong style="color:'+p.cor+'">'+pct+'%</strong></span>'+
+          '<span style="color:var(--text3)">Contribuição: <strong style="color:var(--accent);">'+contrib+'pts</strong></span>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+
+  // Performance breakdown
+  var breakdown='<div class="card" style="margin-bottom:20px">'+
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">'+
+      '<div><div class="sec-title" style="font-size:15px">Performance ponderada da empresa</div>'+
+      '<div style="font-size:12px;color:var(--text3);margin-top:3px">Calculada com base nos pesos de cada perspectiva</div></div>'+
+      '<div style="text-align:right">'+
+        '<div style="font-size:36px;font-weight:700;color:'+(wperf>=75?'var(--ok)':wperf>=50?'var(--alert)':'var(--danger)')+';line-height:1">'+wperf+'%</div>'+
+        '<div style="font-size:11px;color:var(--text3);margin-top:3px">resultado geral ponderado</div>'+
+      '</div>'+
+    '</div>'+
+    // Stacked bar showing contribution of each perspective
+    '<div style="height:12px;border-radius:6px;display:flex;overflow:hidden;gap:2px;margin-bottom:10px">'+
+    store.perspectivas.map(function(p){
+      var pct=perspPct(p.id);
+      var contrib=tp>0?((pct*(p.peso||0))/100):0;
+      var barW=tp>0?(contrib/100)*100:25;
+      return '<div style="background:'+p.cor+';flex:'+( (p.peso||0) )+';border-radius:3px;min-width:2px" title="'+p.nome+': '+(p.peso||0)+'% peso, '+pct+'% performance"></div>';
+    }).join('')+
+    '</div>'+
+    '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">'+
+    store.perspectivas.map(function(p){
+      var pct=perspPct(p.id);
+      var contrib=tp>0?Math.round(pct*(p.peso||0)/100):0;
+      return '<div style="text-align:center;padding:10px;background:var(--bg3);border-radius:8px">'+
+        '<div style="font-size:11px;color:var(--text3);margin-bottom:4px">'+p.emoji+' '+p.nome+'</div>'+
+        '<div style="font-size:16px;font-weight:700;color:'+p.cor+'">'+pct+'%</div>'+
+        '<div style="font-size:10px;color:var(--text3);margin-top:2px">peso: '+(p.peso||0)+'% → +'+contrib+'pts</div>'+
+      '</div>';
+    }).join('')+
+    '</div>'+
+  '</div>';
+
+  setC(
+    '<div class="page-hd"><div class="page-hd-title">Perspectivas BSC</div><div class="page-hd-sub">Configure pesos e parâmetros de cada perspectiva</div></div>'+
+    breakdown+
+    (pesoAlert||pesoOk)+
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">'+
+      '<div style="font-size:13px;color:var(--text3)">Soma atual dos pesos: <strong style="color:'+(tp===100?'var(--ok)':'var(--danger)')+'">'+(tp)+'%</strong></div>'+
+      '<button class="btn btn-primary btn-sm" id="bnp">+ Nova perspectiva</button>'+
+    '</div>'+
+    '<div class="g2">'+cards+'</div>'
+  );
+  document.getElementById('bnp').addEventListener('click',function(){openPerspModal()});
+  document.querySelectorAll('.epersp-btn').forEach(function(b){b.addEventListener('click',function(){openPerspModal(b.dataset.id)})});
+}
+function openPerspModal(id){
+  var p=id?store.perspectivas.find(function(x){return x.id===id}):null;
+  var usedPeso=store.perspectivas.reduce(function(a,x){return a+(x.id!==id?(x.peso||0):0)},0);
+  var remaining=100-usedPeso;
+
+  openModal(id?'Editar perspectiva':'Nova perspectiva',
+    '<div class="gf" style="gap:14px">'+
+    '<div class="form-group"><label>Nome</label><input id="pn" value="'+(p?p.nome:'')+'" placeholder="Ex: Sustentabilidade"></div>'+
+    '<div class="form-group"><label>Emoji</label><input id="pe" value="'+(p?p.emoji:'')+'" placeholder="🌱"></div>'+
+    '<div class="form-group"><label>Cor</label><input id="pc" type="color" value="'+(p?p.cor:'#2563EB')+'" style="height:40px;padding:4px 6px"></div>'+
+    '<div class="form-group"><label>Pergunta estratégica</label><input id="pd" value="'+(p?p.descricao:'')+'" placeholder="Como estamos em...?"></div>'+
+    '<div class="form-group full" style="background:var(--bg3);border-radius:10px;padding:14px">'+
+      '<label style="font-size:12px;font-weight:600">Peso na performance geral (%)</label>'+
+      '<div style="display:flex;align-items:center;gap:10px;margin-top:8px">'+
+        '<input id="ppeso" type="number" min="0" max="100" value="'+(p?p.peso||0:remaining)+'" style="width:90px;text-align:center;font-size:18px;font-weight:700">'+
+        '<div style="flex:1">'+
+          '<div style="font-size:12px;color:var(--text3);margin-bottom:4px">Distribuição atual (excluindo esta):</div>'+
+          '<div style="height:6px;background:var(--bg4);border-radius:3px">'+
+            '<div style="height:6px;background:var(--accent);border-radius:3px;width:'+usedPeso+'%"></div>'+
+          '</div>'+
+          '<div style="font-size:11px;color:var(--text3);margin-top:4px">'+usedPeso+'% usados pelas demais · disponível: <strong style="color:var(--ok)">'+remaining+'%</strong></div>'+
+        '</div>'+
+      '</div>'+
+      '<div id="peso-warn" style="font-size:11px;margin-top:6px"></div>'+
+    '</div>'+
+    '</div>',
+    '<button class="btn btn-ghost btn-sm" id="mcancel">Cancelar</button><button class="btn btn-primary btn-sm" id="msave">Salvar perspectiva</button>');
+
+  document.getElementById('mcancel').addEventListener('click',closeModal);
+
+  // Live peso validation
+  document.getElementById('ppeso').addEventListener('input',function(){
+    var val=+this.value||0;
+    var total=usedPeso+val;
+    var warn=document.getElementById('peso-warn');
+    if(total>100){warn.innerHTML='<span style="color:var(--danger)">⚠️ Total ficaria '+total+'% — excede 100%</span>';}
+    else if(total===100){warn.innerHTML='<span style="color:var(--ok)">✅ Perfeito — total será exatamente 100%</span>';}
+    else{warn.innerHTML='<span style="color:var(--alert)">Total será '+total+'% — faltam '+(100-total)+'% para completar</span>';}
+  });
+
+  document.getElementById('msave').addEventListener('click',function(){
+    var n=document.getElementById('pn').value.trim();
+    if(!n){toast('Preencha o nome','danger');return}
+    var peso=Math.min(100,Math.max(0,+document.getElementById('ppeso').value||0));
+    var total=usedPeso+peso;
+    if(total>100){toast('Soma dos pesos excede 100% ('+total+'%)','danger');return}
+    var data={nome:n,emoji:document.getElementById('pe').value.trim(),cor:document.getElementById('pc').value,descricao:document.getElementById('pd').value.trim(),peso:peso};
+    if(id){Object.assign(p,data);toast('Perspectiva atualizada')}
+    else{store.perspectivas.push(Object.assign({id:'p'+store.nextId.per++},data));toast('Perspectiva criada')}
+    closeModal();renderPerspConfig();
+  });
+}
+
+// ══════════════════════════════════
+// USUÁRIOS
+// ══════════════════════════════════
+function renderUsuarios(){
+  var cards=store.usuarios.map(function(u){
+    return '<div class="user-card">'+
+      '<div class="sb-avatar" style="width:42px;height:42px;font-size:14px;flex-shrink:0">'+u.avatar+'</div>'+
+      '<div style="flex:1"><div style="font-size:14px;font-weight:600">'+u.nome+'</div>'+
+      '<div style="font-size:12px;color:var(--text3);margin-top:2px">Login: <strong>'+u.login+'</strong></div>'+
+      '<div style="margin-top:6px;display:flex;gap:6px"><span class="badge b-accent">'+u.role+'</span>'+(u.ativo?'<span class="badge b-ok">Ativo</span>':'<span class="badge b-danger">Inativo</span>')+'</div></div>'+
+      '<div style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm eusr-btn" data-id="'+u.id+'">Editar</button>'+(u.id!==1?'<button class="btn btn-danger btn-sm dusr-btn" data-id="'+u.id+'">Excluir</button>':'')+'</div></div>';
+  }).join('');
+  setC('<div class="sec-head" style="margin-bottom:20px"><div><div class="sec-title">Usuários</div><div class="sec-sub">'+store.usuarios.length+' cadastrados</div></div><button class="btn btn-primary btn-sm" id="bnu">+ Novo usuário</button></div>'+cards);
+  document.getElementById('bnu').addEventListener('click',function(){openUsrModal()});
+  document.querySelectorAll('.eusr-btn').forEach(function(b){b.addEventListener('click',function(){openUsrModal(+b.dataset.id)})});
+  document.querySelectorAll('.dusr-btn').forEach(function(b){b.addEventListener('click',function(){
+    if(!confirm('Excluir?'))return;
+    store.usuarios=store.usuarios.filter(function(u){return u.id!==+b.dataset.id});
+    toast('Excluído','alert');renderUsuarios();
+  })});
+}
+function openUsrModal(id){
+  var u=id?store.usuarios.find(function(x){return x.id===id}):null;
+  var roles=['Administrador','Gestor','Analista','Visualizador'];
+  openModal(id?'Editar usuário':'Novo usuário','<div class="gf" style="gap:14px">'+
+    '<div class="form-group"><label>Nome completo</label><input id="un" value="'+(u?u.nome:'')+'" placeholder="Ex: João Silva"></div>'+
+    '<div class="form-group"><label>Login</label><input id="ul" value="'+(u?u.login:'')+'" placeholder="Ex: joao"></div>'+
+    '<div class="form-group"><label>Senha'+(id?' (em branco = manter)':'')+'</label><input id="us" type="password"></div>'+
+    '<div class="form-group"><label>Perfil</label><select id="ur">'+roles.map(function(r){return '<option'+(u&&u.role===r?' selected':'')+'>'+r+'</option>'}).join('')+'</select></div>'+
+    '<div class="form-group"><label>Status</label><select id="ua"><option value="1"'+(u&&u.ativo?' selected':'')+'>Ativo</option><option value="0"'+(u&&!u.ativo?' selected':'')+'>Inativo</option></select></div></div>',
+    '<button class="btn btn-ghost btn-sm" id="mcancel">Cancelar</button><button class="btn btn-primary btn-sm" id="msave">Salvar</button>');
+  document.getElementById('mcancel').addEventListener('click',closeModal);
+  document.getElementById('msave').addEventListener('click',function(){
+    var n=document.getElementById('un').value.trim(),l=document.getElementById('ul').value.trim(),s=document.getElementById('us').value.trim();
+    if(!n||!l){toast('Preencha nome e login','danger');return}
+    var init=n.split(' ').map(function(x){return x[0]}).join('').toUpperCase().slice(0,2);
+    if(id){
+      u.nome=n;u.login=l;u.role=document.getElementById('ur').value;u.ativo=document.getElementById('ua').value==='1';u.avatar=init;
+      if(s)u.senha=s;
+      if(store.currentUser&&store.currentUser.id===id){store.currentUser.nome=n;document.getElementById('sb-name').textContent=n;document.getElementById('sb-avatar').textContent=init;}
+      toast('Atualizado');
+    }else{
+      if(!s){toast('Informe uma senha','danger');return}
+      if(store.usuarios.find(function(x){return x.login===l})){toast('Login já existe','danger');return}
+      store.usuarios.push({id:store.nextId.usr++,nome:n,login:l,senha:s,role:document.getElementById('ur').value,ativo:document.getElementById('ua').value==='1',avatar:init});
+      toast('Criado');
+    }
+    closeModal();renderUsuarios();
+  });
+}
+
+// ══════════════════════════════════
+// PERFIL
+// ══════════════════════════════════
+function renderPerfil(){
+  var u=store.currentUser;
+  var avatarColors=[
+    {bg:'linear-gradient(135deg,#E8611A,#c44d10)',label:'🔴 Laranja'},
+    {bg:'linear-gradient(135deg,#1E3A8A,#2563EB)',label:'🔵 Azul'},
+    {bg:'linear-gradient(135deg,#065F46,#10B981)',label:'🟢 Verde'},
+    {bg:'linear-gradient(135deg,#6B21A8,#A855F7)',label:'🟣 Roxo'},
+    {bg:'linear-gradient(135deg,#1F2937,#4B5563)',label:'⚫ Cinza'},
+    {bg:'linear-gradient(135deg,#B91C1C,#EF4444)',label:'🔴 Vermelho'},
+    {bg:'linear-gradient(135deg,#0369A1,#38BDF8)',label:'🩵 Azul claro'},
+    {bg:'linear-gradient(135deg,#92400E,#F59E0B)',label:'🟡 Dourado'},
+  ];
+  var savedColor = u.avatarColor || avatarColors[0].bg;
+  var avatarColorPicker = avatarColors.map(function(c,i){
+    var sel = c.bg===savedColor;
+    return '<div class="av-color-opt" data-bg="'+c.bg+'" title="'+c.label+'" style="width:32px;height:32px;border-radius:50%;background:'+c.bg+';cursor:pointer;border:3px solid '+(sel?'var(--accent)':'transparent')+';box-sizing:border-box;transition:border .15s;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff">'+u.avatar+'</div>';
+  }).join('');
+
+  setC(
+    '<div class="page-hd"><div class="page-hd-title">Meu Perfil</div><div class="page-hd-sub">Gerencie suas preferências e segurança</div></div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:780px">'+
+
+      // ── Avatar + info card ──
+      '<div class="card" style="grid-column:1/-1;display:flex;align-items:center;gap:24px;flex-wrap:wrap">'+
+        '<div id="perfil-avatar-preview" style="width:72px;height:72px;border-radius:50%;background:'+savedColor+';display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#fff;flex-shrink:0;box-shadow:0 4px 16px rgba(0,0,0,0.15)">'+u.avatar+'</div>'+
+        '<div style="flex:1">'+
+          '<div style="font-size:20px;font-weight:700;color:var(--text)">'+u.nome+'</div>'+
+          '<div style="font-size:13px;color:var(--text3);margin-top:3px">Login: <strong>'+u.login+'</strong></div>'+
+          '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">'+
+            '<span class="badge b-accent">'+u.role+'</span>'+
+            '<span class="badge" style="background:rgba(16,185,129,0.1);color:#059669">● Ativo</span>'+
+          '</div>'+
+        '</div>'+
+      '</div>'+
+
+      // ── Avatar color ──
+      '<div class="card">'+
+        '<div class="sec-title" style="font-size:14px;margin-bottom:4px">🎨 Cor do avatar</div>'+
+        '<div style="font-size:12px;color:var(--text3);margin-bottom:14px">Escolha a cor de fundo das suas iniciais</div>'+
+        '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px" id="av-color-picker">'+avatarColorPicker+'</div>'+
+        '<button class="btn btn-primary btn-sm" id="btn-save-avatar">Salvar cor</button>'+
+      '</div>'+
+
+      // ── Appearance ──
+      '<div class="card">'+
+        '<div class="sec-title" style="font-size:14px;margin-bottom:4px">🌗 Aparência</div>'+
+        '<div style="font-size:12px;color:var(--text3);margin-bottom:16px">Escolha o tema visual do sistema</div>'+
+        '<div style="display:flex;gap:10px">'+
+          '<button class="theme-toggle-option btn btn-ghost" data-theme="light" id="theme-light-btn" style="flex:1;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;border-radius:10px;'+(! _isDark?'border-color:var(--accent);color:var(--accent);background:rgba(30,58,138,0.06)':'')+'">'+
+            '<span style="font-size:22px">☀️</span>Claro'+
+          '</button>'+
+          '<button class="theme-toggle-option btn btn-ghost" data-theme="dark" id="theme-dark-btn" style="flex:1;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;border-radius:10px;'+(_isDark?'border-color:var(--accent);color:var(--accent);background:rgba(30,58,138,0.06)':'')+'">'+
+            '<span style="font-size:22px">🌙</span>Escuro'+
+          '</button>'+
+        '</div>'+
+      '</div>'+
+
+      // ── Password ──
+      '<div class="card">'+
+        '<div class="sec-title" style="font-size:14px;margin-bottom:4px">🔒 Alterar senha</div>'+
+        '<div style="font-size:12px;color:var(--text3);margin-bottom:14px">Mínimo 4 caracteres</div>'+
+        '<div style="display:flex;flex-direction:column;gap:12px">'+
+          '<div class="form-group"><label>Senha atual</label><input id="pa" type="password" placeholder="••••••••"></div>'+
+          '<div class="form-group"><label>Nova senha</label><input id="pn" type="password" placeholder="••••••••"></div>'+
+          '<div class="form-group"><label>Confirmar nova senha</label><input id="pc" type="password" placeholder="••••••••"></div>'+
+          '<button class="btn btn-primary btn-sm" id="bps" style="align-self:flex-start">Alterar senha</button>'+
+        '</div>'+
+      '</div>'+
+
+      // ── Profile data ──
+      '<div class="card">'+
+        '<div class="sec-title" style="font-size:14px;margin-bottom:4px">👤 Dados do perfil</div>'+
+        '<div style="font-size:12px;color:var(--text3);margin-bottom:14px">Nome e login de acesso</div>'+
+        '<div style="display:flex;flex-direction:column;gap:12px">'+
+          '<div class="form-group"><label>Nome completo</label><input id="pnm" value="'+u.nome+'"></div>'+
+          '<div class="form-group"><label>Login</label><input id="plg" value="'+u.login+'"></div>'+
+          '<button class="btn btn-primary btn-sm" id="bpp" style="align-self:flex-start">Salvar dados</button>'+
+        '</div>'+
+      '</div>'+
+
+    '</div>'
+  );
+
+  // Avatar color picker
+  var selColor = savedColor;
+  document.querySelectorAll('.av-color-opt').forEach(function(el){
+    el.addEventListener('click',function(){
+      selColor = el.dataset.bg;
+      document.querySelectorAll('.av-color-opt').forEach(function(x){ x.style.border='3px solid transparent'; });
+      el.style.border='3px solid var(--accent)';
+      document.getElementById('perfil-avatar-preview').style.background = selColor;
+    });
+  });
+  document.getElementById('btn-save-avatar').addEventListener('click',function(){
+    store.currentUser.avatarColor = selColor;
+    var u2=store.usuarios.find(function(x){return x.id===store.currentUser.id});
+    if(u2) u2.avatarColor=selColor;
+    document.getElementById('sb-avatar').style.background = selColor;
+    toast('Cor do avatar salva ✅');
+  });
+
+  // Theme toggle
+  document.querySelectorAll('.theme-toggle-option').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var dark = btn.dataset.theme==='dark';
+      applyTheme(dark);
+      // Update button styles
+      document.querySelectorAll('.theme-toggle-option').forEach(function(b){
+        var active=b.dataset.theme===(dark?'dark':'light');
+        b.style.borderColor=active?'var(--accent)':'var(--border2)';
+        b.style.color=active?'var(--accent)':'var(--text2)';
+        b.style.background=active?'rgba(30,58,138,0.06)':'transparent';
+      });
+    });
+  });
+
+  // Password
+  document.getElementById('bps').addEventListener('click',async function(){
+    var a=document.getElementById('pa').value,n=document.getElementById('pn').value,c=document.getElementById('pc').value;
+    if(a!==store.currentUser.senha){toast('Senha atual incorreta','danger');return;}
+    if(n!==c){toast('Senhas não coincidem','danger');return;}
+    if(n.length<4){toast('Mínimo 4 caracteres','danger');return;}
+    var btn=document.getElementById('bps');
+    btn.disabled=true; btn.textContent='Salvando...';
+    try{
+      await sbPatch('usuarios','id=eq.'+store.currentUser.id,{senha:n});
+      store.currentUser.senha=n;
+      var u2=store.usuarios.find(function(x){return x.id===store.currentUser.id});
+      if(u2) u2.senha=n;
+      document.getElementById('pa').value='';document.getElementById('pn').value='';document.getElementById('pc').value='';
+      toast('Senha alterada com sucesso ✅');
+    }catch(e){
+      toast('Erro ao salvar senha: '+e.message,'danger');
+    }
+    btn.disabled=false; btn.textContent='Alterar senha';
+  });
+
+  // Profile data
+  document.getElementById('bpp').addEventListener('click',function(){
+    var n=document.getElementById('pnm').value.trim(),l=document.getElementById('plg').value.trim();
+    if(!n||!l){toast('Preencha nome e login','danger');return;}
+    store.currentUser.nome=n;store.currentUser.login=l;
+    var u2=store.usuarios.find(function(x){return x.id===store.currentUser.id});if(u2){u2.nome=n;u2.login=l;}
+    document.getElementById('sb-name').textContent=n;
+    var initials=n.split(' ').map(function(x){return x[0]}).join('').toUpperCase().slice(0,2);
+    document.getElementById('sb-avatar').textContent=initials;
+    store.currentUser.avatar=initials;
+    // Update preview
+    var prev=document.getElementById('perfil-avatar-preview');
+    if(prev){prev.textContent=initials;}
+    toast('Dados salvos ✅');
+  });
+}
+
+// ══════════════════════════════════
+// THEME
+// ══════════════════════════════════
+// THEME (dark/light)
+// ══════════════════════════════════
+var _isDark = localStorage.getItem('pg-theme')==='dark';
+function applyTheme(dark){
+  _isDark=dark;
+  localStorage.setItem('pg-theme',dark?'dark':'light');
+  if(dark){ document.body.classList.add('dark'); }
+  else { document.body.classList.remove('dark'); }
+  var tBtns=document.querySelectorAll('.theme-toggle-option');
+  tBtns.forEach(function(b){
+    var active=b.dataset.theme===(dark?'dark':'light');
+    b.style.borderColor=active?'var(--accent)':'';
+    b.style.color=active?'var(--accent)':'';
+    b.style.background=active?'rgba(30,58,138,0.06)':'';
+  });
+}
+window.applyTheme=applyTheme;
+window.doLogin=doLogin;
+applyTheme(_isDark);
+
+// Re-render charts on theme change
+var _origApplyTheme=applyTheme;
+applyTheme=function(dark){
+  _origApplyTheme(dark);
+  window.applyTheme=applyTheme;
+  // Destroy and re-render all apex charts
+  if(typeof ApexCharts!=='undefined'){
+    setTimeout(function(){
+      Object.keys(_apexInstances||{}).forEach(function(id){
+        try{
+          var el=document.getElementById(id);
+          if(el) { _apexInstances[id].destroy(); delete _apexInstances[id]; }
+        }catch(e){}
+      });
+      // If on dashboard, re-render
+      var pt=document.getElementById('page-title');
+      if(pt&&pt.textContent==='Dashboard') renderDashboard();
+    },100);
+  }
+};
+window.applyTheme=applyTheme;
+
+// ══════════════════════════════════
+// INIT
+// ══════════════════════════════════
+// Test connection on page load
+(async function testConn(){
+  try{
+    await sbFetch('empresas?limit=1');
+  }catch(e){
+    console.warn('Supabase connection issue:',e.message);
+  }
+})();
+
+
+
+document.getElementById('li-user').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
+document.getElementById('btn-logout').addEventListener('click',doLogout);
+document.getElementById('modal-close').addEventListener('click',closeModal);
+document.getElementById('modal-bd').addEventListener('click',function(e){if(e.target===this)closeModal()});
+['dashboard','mapa','acoes','painel','financeira','clientes','processos','aprendizado','objetivos-config','kpis-config','iniciativas','metas-config','metas-config','perspectivas-config','usuarios'].forEach(function(p){
+  var el=document.getElementById('nav-'+p);if(el)el.addEventListener('click',function(){navigate(p)});
+});
+document.getElementById('nav-perfil').addEventListener('click',function(){navigate('role')});
+
+// ── SIDEBAR RETRACTABLE ──
+var sb=document.getElementById('sidebar');
+var mainEl=document.querySelector('.main');
+var pinBtn=document.getElementById('sb-pin-btn');
+var sbPinned=true;
+
+function applySbPin(pinned){
+  sbPinned=pinned;
+  localStorage.setItem('pg-sb-pinned',pinned?'true':'false');
+  if(pinned){
+    sb.classList.remove('collapsed');
+    mainEl.classList.remove('sb-collapsed');
+    pinBtn.classList.add('pinned');
+    pinBtn.title='Clique para recolher menu';
+    pinBtn.textContent='📌';
+  } else {
+    sb.classList.add('collapsed');
+    mainEl.classList.add('sb-collapsed');
+    pinBtn.classList.remove('pinned');
+    pinBtn.title='Clique para fixar menu';
+    pinBtn.textContent='📍';
+  }
+}
+applySbPin(sbPinned);
+
+pinBtn.addEventListener('click',function(e){
+  e.stopPropagation();
+  applySbPin(!sbPinned);
+});
+
+// Topbar toggle button also toggles pin
+document.getElementById('sb-toggle-top').addEventListener('click',function(){
+  applySbPin(!sbPinned);
+});
+
+// ── COLLAPSIBLE SIDEBAR GROUPS ──
+function initSbGroup(hdId, itemsId, chevId, storageKey){
+  var hd=document.getElementById(hdId);
+  var items=document.getElementById(itemsId);
+  var chev=document.getElementById(chevId);
+  if(!hd||!items||!chev) return;
+  // restore saved state (default closed)
+  var isOpen = localStorage.getItem(storageKey)==='true';
+  if(isOpen){ items.classList.add('open'); chev.classList.add('open'); }
+  hd.addEventListener('click',function(){
+    var open=items.classList.toggle('open');
+    chev.classList.toggle('open', open);
+    localStorage.setItem(storageKey, open?'true':'false');
+  });
+}
+
+initSbGroup('grp-config-hd','grp-config-items','grp-config-chev','pg-grp-config');
+
+// Auto-open group when navigating to a page inside it
+var perspPages=['financeira','clientes','processos','aprendizado'];
+var configPages=['objetivos-config','kpis-config','iniciativas','acoes','metas-config','perspectivas-config','usuarios'];
+var _origNavigate=navigate;
+navigate=function(page){
+  _origNavigate(page);
+
+  if(configPages.indexOf(page)!==-1){
+    var el2=document.getElementById('grp-config-items');
+    var ch2=document.getElementById('grp-config-chev');
+    if(el2&&!el2.classList.contains('open')){ el2.classList.add('open'); ch2&&ch2.classList.add('open'); localStorage.setItem('pg-grp-config','true'); }
+  }
+};
+
+})();
+</script>
+<script>
+// Bind login button OUTSIDE IIFE so it's guaranteed to run after DOM+IIFE ready
+window.addEventListener('DOMContentLoaded', function(){
+  var btnLogin = document.getElementById('btn-login');
+  var passInput = document.getElementById('li-pass');
+  var themeBtnLight = document.getElementById('theme-btn-light');
+  var themeBtnDark = document.getElementById('theme-btn-dark');
+  var togglePass = document.getElementById('toggle-pass');
+
+  if(btnLogin) btnLogin.addEventListener('click', function(){ doLogin(); });
+  if(passInput) passInput.addEventListener('keydown', function(e){ if(e.key==='Enter') doLogin(); });
+  if(themeBtnLight) themeBtnLight.addEventListener('click', function(){ applyTheme(false); });
+  if(themeBtnDark) themeBtnDark.addEventListener('click', function(){ applyTheme(true); });
+  if(togglePass) togglePass.addEventListener('click', function(){
+    var inp = document.getElementById('li-pass');
+    var icon = document.getElementById('eye-icon');
+    var showing = inp.type === 'text';
+    inp.type = showing ? 'password' : 'text';
+    icon.innerHTML = showing
+      ? '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'
+      : '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>';
+    inp.focus();
+  });
+});
+</script>
+<div id="loading-overlay" style="display:none;position:fixed;inset:0;background:rgba(15,15,19,0.85);backdrop-filter:blur(6px);z-index:9999;align-items:center;justify-content:center;flex-direction:column;gap:16px">
+  <div style="width:44px;height:44px;border:3px solid rgba(255,255,255,0.1);border-top-color:#E8611A;border-radius:50%;animation:spin .8s linear infinite"></div>
+  <div class="ld-msg" style="font-size:14px;color:rgba(255,255,255,0.7);font-family:Inter,sans-serif">Carregando...</div>
+</div>
+<style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+</body>
+</html>
